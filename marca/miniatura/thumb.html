@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:627px;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1200px;height:627px;display:flex;overflow:hidden}
+.text{position:relative;z-index:2;width:560px;padding:64px 0 56px 64px;display:flex;flex-direction:column}
+h1{font-size:50px;line-height:1.05;font-weight:750;letter-spacing:-.02em;margin:30px 0 18px}
+.sub{font-size:24px;line-height:1.35;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chip{font-size:17px;font-weight:600;padding:7px 13px;border-radius:7px}
+.url{margin-top:auto;font-size:22px;font-weight:650;display:flex;align-items:center;gap:10px}
+.url .dot{width:10px;height:10px;border-radius:50%}
+.shot{position:absolute;z-index:1;right:-70px;top:84px;width:640px;border-radius:14px;overflow:hidden}
+.shot .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 13px}
+.shot .bar i{width:10px;height:10px;border-radius:50%;display:block}
+.shot img{display:block;width:100%}
+/* valtria: azul noche + verde azulado + violeta */
+.v{background:linear-gradient(150deg,#13283f,#0c1a2b);color:#eef3f8}
+.v::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 460px at 12% 8%,rgba(0,150,138,.30),transparent 70%),radial-gradient(760px 520px at 88% 92%,rgba(106,76,226,.32),transparent 70%)}
+.v::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px}
+.v .logo{height:58px;width:auto;align-self:flex-start}
+.v .sub{color:#b4c2d1}
+.v .chip{background:rgba(0,150,138,.16);color:#bfeee8;border:1px solid rgba(0,150,138,.45)}
+.v .chip.alt{background:rgba(106,76,226,.18);color:#dcd3ff;border-color:rgba(106,76,226,.5)}
+.v .url{color:#7fd6cc}.v .url .dot{background:#00968a}
+.v .shot{box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+.v .shot .bar{background:#1d3149}.v .shot .bar i{background:#3a5069}
+</style></head>
+<body>
+<div class="card v" id="v">
+  <div class="text">
+    <img class="logo" src="logo-valtria-oscuro.svg" alt="Valtria Capital">
+    <h1>Tablero gerencial para una gestora de inversiones</h1>
+    <div class="sub">Comisiones, AUM, ROA, resultados y recomendaciones automáticas. Demo en vivo con datos ficticios.</div>
+    <div class="chips"><span class="chip">Apps Script</span><span class="chip">ECharts</span><span class="chip alt">ES / EN</span><span class="chip alt">Reporte PDF</span></div>
+    <div class="url"><span class="dot"></span>rbelmes.github.io/valtria-dashboard</div>
+  </div>
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="shot.jpg"></div>
+</div>
+</body></html>

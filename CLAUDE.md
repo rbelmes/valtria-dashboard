@@ -81,9 +81,16 @@ Umbrales en `CFG.RECO` (Code.gs); cambiarlos ahí y subir `VERSION_CODIGO`.
 
 ## 6. UX
 - Portada de entrada SIEMPRE visible (pedido de Rama 2026-12-13): video de fondo en bucle + logo + "Reporte gerencial" + subtítulo con animación de entrada + botón Entrar. Sin `CLAVE_ACCESO` (demo) Entrar pasa directo; con clave abre la ventana de código. `?portada=0` la salta (capturas, enlaces directos); en la demo `?codigo=1` simula la clave (`123456`).
-- Video de portada propio y libre de derechos: generado por código (`marca/video/anim.html` + `rec.mjs` → frames → ffmpeg, 960x540, 8 s, 24 fps, ~270 KB). Va embebido en base64 en `Index.html` (const `VIDEO`, más `POSTER` jpg) porque Apps Script sirve un único HTML.
+- Video de portada propio y libre de derechos, generado por código: `marca/video/anim.html` (canvas 1920x1080, dibuja en 960x540 con escala x2) + `rec.mjs` (240 cuadros, 30 fps, 8 s en bucle perfecto) → ffmpeg:
+  `ffmpeg -framerate 30 -i frames/f%03d.png -c:v libx264 -preset veryslow -crf 18 -tune animation -profile:v high -pix_fmt yuv420p -movflags +faststart -an portada-1080.mp4` (≈2 MB); 720p con `-vf scale=1280:720:flags=lanczos -crf 19` (≈0,9 MB); respaldo 540p `-crf 26` (≈0,35 MB).
+  Pedido de Rama (2026-12-13e): mejor calidad. Cómo se sirve: 1080p en pantallas grandes, 720p en móviles o pantallas chicas, desde `docs/media/` (en Apps Script, desde la URL de Pages `https://rbelmes.github.io/valtria-dashboard/media/`; `build-demo.mjs` la cambia por `media/` y copia los mp4). Si no carga, usa el 540p embebido en base64 (const `VIDEO`); `POSTER` (jpg 1280x720) se ve al instante.
+- Idioma ES / EN (pedido de Rama 2026-12-13e): selector ES | EN arriba a la derecha de la portada y botón compacto en el encabezado (muestra el otro idioma). Se recuerda en localStorage `valtria_lang`; `?lang=en` lo fuerza (solo en la demo: en Apps Script la URL del iframe no pasa parámetros). Decisión: el código y los datos siguen en español y se traduce al vuelo, sin tocar las páginas ni el backend:
+  - módulo `I18N` (inicio del JS de Index.html): MutationObserver que traduce nodos de texto y `title/aria-label/placeholder/alt` (reversible: guarda el original); `echarts.init` envuelto para traducir leyendas, ejes, títulos, etiquetas de torta/treemap, markLine y formatters;
+  - diccionario `I18N_EN` (frases exactas) e `I18N_PAT` (patrones con datos, sobre todo las frases del backend de Recomendaciones y Auditoría; `num()` pasa "1.234,5 %" → "1,234.5%", "13,70 M€" → "€13.70M");
+  - números en inglés: `F` usa en-GB, euro delante (`€1,234`, `€2.70M`, `€261.3k`), `%` pegado; meses Jan…Dec.
+  - Texto nuevo en la interfaz: agregarlo a `I18N_EN` (o un patrón). Para encontrar faltantes: abrir la demo con `?lang=en`, recorrer pestañas y mirar `I18N.miss` en la consola.
 - Rankings (Productores AUM y Ganancia, Cuentas top 10) en barras HORIZONTALES con `Ch.hbar` (nombres a la izquierda, valor al final; desplazamiento si no entran) para que no se pisen etiquetas. Activos > Distribución por cartera: leyenda a la derecha de la torta (debajo solo en tarjetas < 440 px).
-- Encabezado de una fila; selector de período; botón Actualizar; "Imprimir" = página actual en 16:9; "Reporte PDF" = portada + 11 pestañas (12 páginas). En pantallas ≤ 1600 px Imprimir queda solo con icono; ≤ 1300 px "Reporte" sin "PDF".
+- Encabezado de una fila; selector de período; botón de idioma; botón Actualizar; "Imprimir" = página actual en 16:9; "Reporte PDF" = portada + 11 pestañas (12 páginas). En pantallas ≤ 1600 px Imprimir queda solo con icono; ≤ 1300 px "Reporte" sin "PDF".
 - Recomendaciones: semáforo en 8 columnas (> 1700 px) o 4 compactas (regla en el tooltip); filas con mínimo de alto, así en pantallas bajas la página desplaza en vez de aplastar gráficos.
 - Identidad propia (2026-12-13b, pedida por Rama para no parecerse al tablero de su empresa): tema CLARO, azul noche `#13283f` + verde azulado `#00968a` + violeta `#6a4ce2`. Prohibido volver al oscuro + dorado. Detalle, paleta validada y roles en `marca/paleta.md`; logos SVG en `marca/`.
 - Formato es-ES con euros (`F.money`, `F.cur`, `F.compact` en Index.html); adaptable a celular.
@@ -101,12 +108,14 @@ Umbrales en `CFG.RECO` (Code.gs); cambiarlos ahí y subir `VERSION_CODIGO`.
 
 ## 9. Pendientes / ideas
 - Probar el despliegue real en Apps Script (pasos en README).
-- Sumar el proyecto al portfolio personal (rbelmes.github.io) con miniatura.
+- Sumar el proyecto al portfolio personal (rbelmes.github.io). Miniatura para LinkedIn hecha: `marca/miniatura/miniatura-valtria.png` (1200x627, mismo formato que las de Hive y el portfolio; fuente `thumb.html`).
 - Opcional: clasp; versión en inglés del README.
-- Backend cambiado en 2026-12-13d (Recomendaciones): al desplegar en Apps Script subir los 4 .gs + Index.html.
+- Backend cambiado en 2026-12-13d (Recomendaciones): al desplegar en Apps Script subir los 4 .gs + Index.html. En 13e solo cambió Index.html.
+- El video de la web app de Apps Script sale de GitHub Pages: si cambia el repo o la URL de Pages, actualizar `VIDEO_HD`/`VIDEO_SD` en Index.html y `PAGES` en `tools/build-demo.mjs`.
 - Conocido: en modo admin, por debajo de 1920 px la barra de pestañas necesita desplazamiento horizontal. Los selectores de mes (`input type=month`) muestran el idioma del navegador.
 
 ## 10. Changelog
+- 2026-12-13 — v2026-12-13e (web; backend sin cambios): idioma ES / EN en la portada y el encabezado, con todo el tablero traducido (11 solapas, Auditoría y Reporte PDF; números y meses en formato inglés); video de portada nuevo en 1080p/720p a 30 fps servido desde `docs/media` con respaldo embebido; miniatura para LinkedIn (`marca/miniatura/`). Barra de pestañas sin desborde de 1280 a 1920 px en ES y EN.
 - 2026-12-13 — v2026-12-13d: nueva solapa Recomendaciones (pedido de Rama: "qué se puede hacer según los resultados"): semáforo de 8 KPI, alertas con acción sugerida, rendimiento de productores (±1 desvío), concentración del AUM y tabla de oportunidades; umbrales en `CFG.RECO`; cubo con `ctaAum/ctaOps/ctaProd`; `huella` con versión de código; barra de pestañas compactada para 11 solapas (sin desborde de 1280 a 1920 px sin admin). Resto de solapas sin cambios.
 - 2026-12-13 — v2026-12-13c (revisión de Rama en Pages): portada con video propio y presentación, sin código; rankings horizontales sin etiquetas pisadas (Productores y top 10 de Cuentas, ganancia muestra también operaciones en la etiqueta); leyenda de la torta de Activos sin superposición. Resto de pantallas aprobado por Rama sin cambios.
 - 2026-12-13 — v2026-12-13b: identidad visual nueva completa (Rama no quería parecido con el tablero de su empresa): tema claro, logo e isotipo nuevos (V de dos trazos verde azulado + violeta), favicon, paleta de gráficos validada (contraste y daltonismo), roles de color fijos (Alfa/Beta, año anterior gris), portada y PDF rediseñados, separadores blancos en barras apiladas. Backend sin cambios.

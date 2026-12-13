@@ -7,7 +7,7 @@
  *   docs/backend.js  = los 4 archivos .gs concatenados, SIN cambios
  * Uso: node tools/build-demo.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,12 @@ if (html.indexOf(ECHARTS) < 0) throw new Error('No encuentro la etiqueta de ECha
 html = html.replace(ECHARTS, ECHARTS + '\n<!-- Demo estática: datos ficticios + backend .gs ejecutado en el navegador -->\n' +
   '<script src="datos.js"></script>\n<script src="gas-shim.js"></script>\n<script src="backend.js"></script>');
 html = html.replace('<title>Valtria Capital — Reporte gerencial</title>', '<title>Valtria Capital — Reporte gerencial (demo)</title>');
+// Video de portada: en la demo se sirve desde la misma carpeta (docs/media); en Apps Script, desde la URL de Pages
+const PAGES = 'https://rbelmes.github.io/valtria-dashboard/media/';
+if (html.indexOf(PAGES) < 0) throw new Error('No encuentro la URL del video en Index.html');
+html = html.split(PAGES).join('media/');
+mkdirSync(join(docs, 'media'), { recursive: true });
+['portada-1080.mp4', 'portada-720.mp4'].forEach(f => copyFileSync(join(raiz, 'marca/video', f), join(docs, 'media', f)));
 writeFileSync(join(docs, 'index.html'), html);
 writeFileSync(join(docs, '.nojekyll'), '');
-console.log('docs/ listo: index.html, datos.js, gas-shim.js, backend.js');
+console.log('docs/ listo: index.html, datos.js, gas-shim.js, backend.js, media/');
