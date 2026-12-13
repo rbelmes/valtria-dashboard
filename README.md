@@ -7,7 +7,9 @@ refleja los cambios sin reexportar nada.
 
 > **Proyecto de portfolio. Empresa, personas, cuentas, activos y montos son 100 % ficticios.**
 
-**[▶ Ver la demo en vivo](https://rbelmes.github.io/valtria-dashboard/)** · [Auditoría de datos](https://rbelmes.github.io/valtria-dashboard/?admin=1#/calidad) · [Portada con código (123456)](https://rbelmes.github.io/valtria-dashboard/?gate=1) · [Reporte PDF de ejemplo](capturas/reporte-ejemplo.pdf)
+**[▶ Ver la demo en vivo](https://rbelmes.github.io/valtria-dashboard/)** · [Auditoría de datos](https://rbelmes.github.io/valtria-dashboard/?admin=1#/calidad) · [Entrar directo sin portada](https://rbelmes.github.io/valtria-dashboard/?portada=0) · [Portada con código (123456)](https://rbelmes.github.io/valtria-dashboard/?codigo=1) · [Reporte PDF de ejemplo](capturas/reporte-ejemplo.pdf)
+
+![Portada](capturas/gate.png)
 
 ![Comisiones](capturas/comisiones.png)
 
@@ -60,7 +62,7 @@ datos/         generar_datos.py (dataset ficticio con semilla fija), demo-datos.
 tools/         gas-shim.js (simulador de Apps Script) y build-demo.mjs (arma docs/)
 docs/          demo estática publicada en GitHub Pages (generada, no editar a mano)
 capturas/      imágenes del README y reporte PDF de ejemplo
-marca/         logos SVG (oscuro, claro, isotipo) y paleta de colores
+marca/         logos SVG (oscuro, claro, isotipo), paleta de colores y video de portada (generado por código)
 ```
 
 ## Probar en local
