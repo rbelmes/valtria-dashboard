@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valtria Capital — Reporte gerencial</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzEzMjgzZiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkgNykgc2NhbGUoMSkiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iNDIiIHI9IjIuMiIgZmlsbD0iI2ZmZiIvPjwvZz48L3N2Zz4=">
+<style>
+/* Valtria Capital — identidad propia: claro, azul noche + verde azulado + violeta (ver marca/paleta.md) */
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f7f9fb; --line:#dce2ea; --line2:#eef1f5;
+  --ink:#13283f; --ink2:#1d3a5a; --teal:#00968a; --teal-d:#007a70; --teal-l:#d6f0ed; --violet:#6a4ce2;
+  --txt:#18222e; --muted:#5e6b78; --pos:#007a70; --neg:#c8363a; --warn:#a86a00;
+  --radius:10px; --gap:14px; --shadow:0 1px 2px rgba(19,40,63,.06),0 4px 14px rgba(19,40,63,.06);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--txt);font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+body{background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+.hdr{background:var(--ink);color:#fff;padding:6px 12px;display:flex;flex-wrap:nowrap;gap:10px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(19,40,63,.25);border-bottom:3px solid var(--teal)}
+.brand{font-weight:700;letter-spacing:.5px;line-height:1.1}
+.brand b{font-size:26px;font-weight:800}
+.brand .logo{display:block;height:30px;width:auto;background:none;padding:0}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.9}
+.nav{display:flex;flex-wrap:nowrap;gap:4px;flex:1;min-width:0;padding:1px;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav button{white-space:nowrap;background:transparent;color:#dbe4ee;border:1px solid transparent;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12px;line-height:1.15;min-height:30px}
+.nav button:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav button.on{background:#fff;color:var(--ink);border-color:#fff;font-weight:600;box-shadow:inset 0 -3px 0 var(--teal)}
+.tools{display:flex;gap:6px;align-items:center;flex:none}.period{display:flex;align-items:center;gap:6px;flex:none}.period .lbl{font-size:11px;font-weight:700;white-space:nowrap;cursor:help;color:#dbe4ee}.period .sel{padding:3px 6px;font-size:12px}
+.btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;white-space:nowrap;min-height:30px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.gold{background:var(--teal-d);border-color:var(--teal-d)}
+.bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.bar .lbl{cursor:help;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--ink2)}
+.bar .hint{font-size:11.5px;color:var(--muted);flex-basis:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#fff;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px 14px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sel,.inp{background:#fff;color:var(--txt);border:1px solid #b9c3cf;border-radius:6px;padding:3px 6px;font-size:12px}
+.sel:focus,.inp:focus{outline:2px solid var(--teal);outline-offset:1px}
+body{display:flex;flex-direction:column;min-height:100vh}
+main{padding:10px 12px;max-width:1800px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
+.pg{display:flex;flex-direction:column;flex:1;min-width:0}
+h1.pt{display:none}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(12,1fr)}
+.span-12{grid-column:span 12}.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-3{grid-column:span 3}.span-2{grid-column:span 2}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;min-width:0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;text-align:left;color:var(--ink2);font-weight:700}
+.kpi{text-align:left;border-top:3px solid var(--teal)}
+.kpi h3{text-align:left}
+.kpi .v{font-size:clamp(22px,2.4vw,34px);font-weight:600;margin-top:6px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.v.neg,.neg{color:var(--neg)}.v.pos,.pos{color:var(--pos)}.v.gold{color:var(--warn)}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th{font-weight:600;text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px;position:sticky;top:0;background:var(--panel);color:var(--ink2)}
+.tb td{padding:6px 8px;border-bottom:1px solid var(--line2)}
+.tb tbody tr:hover td{background:#f4f8fb}
+.tb td:first-child{white-space:nowrap}
+.tb td.r,.tb th.r{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.tb tfoot td{font-weight:700;border-top:2px solid var(--ink);background:var(--panel2)}
+.scroll{overflow:auto;max-height:420px}
+.chart{width:100%;height:320px}
+.note{font-size:12px;color:var(--muted)}
+.state{padding:40px 16px;text-align:center;color:var(--muted)}
+.state.err{color:var(--neg)}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:var(--teal-l);color:var(--teal-d);font-weight:600;margin-left:8px}
+.foot{padding:3px 12px;text-align:center;font-size:10.5px;color:var(--muted)}
+.sev-alta{color:var(--neg)!important}.sev-media{color:var(--warn)!important}.sev-baja{color:var(--muted)!important}
+@media (max-width:900px){
+  main .span-8,main .span-7,main .span-6,main .span-5,main .span-4,main .span-3,main .span-2{grid-column:span 12}
+  .hdr{padding:6px 10px;flex-wrap:wrap}.brand .logo{height:30px}
+  .nav{order:3;flex-basis:100%}.period{margin-left:auto}
+  main{padding:10px}main .kpi .v{font-size:28px}main .chart{height:280px}
+}
+@media screen and (min-width:901px){
+  main{min-height:560px}
+  main .fit{flex:1;min-height:0;grid-template-rows:var(--rows,none);gap:10px}
+  main .fit .grid{--rows:none;grid-template-rows:var(--rows);gap:10px;min-height:0;align-content:stretch!important}
+  main .fit>*,.fit .grid>*{min-height:0;min-width:0}
+  main .fit .card{display:flex;flex-direction:column;padding:8px 10px}
+  main .fit .card h3{margin:0 0 4px;font-size:11.5px;flex:none}
+  main .fit .card.kpi{justify-content:center}
+  main .fit .card.kpi .v{margin-top:2px}
+  main .fit .chart{flex:1 1 0;min-height:0;height:auto!important;position:relative;overflow:hidden}
+  main .fit .scroll{flex:1 1 0;min-height:0;max-height:none!important;overflow:auto}
+  main .fit .noscroll{overflow:hidden}
+  main .fit .noscroll .tb th,main .fit .noscroll .tb td{padding:var(--py,3px) 6px;line-height:1.15}
+  main .fit .tb{font-size:12px}main .fit .tb th,.fit .tb td{padding:3px 6px}
+}
+/* Páginas de impresión/reporte (stage fuera de pantalla, 1328x766 px = 996x576 pt, 16:9) */
+.rpage .fit{flex:1;min-height:0;grid-template-rows:var(--rows,none);gap:10px}
+.rpage .fit .grid{--rows:none;grid-template-rows:var(--rows);gap:10px;min-height:0;align-content:stretch!important}
+.rpage .fit>*,.rpage .fit .grid>*{min-height:0;min-width:0}
+.rpage .fit .card{display:flex;flex-direction:column;padding:8px 10px;box-shadow:none}
+.rpage .fit .card h3{margin:0 0 4px;font-size:11.5px;flex:none}
+.rpage .fit .card.kpi{justify-content:center}
+.rpage .fit .card.kpi .v{margin-top:2px}
+.rpage .fit .chart{flex:1 1 0;min-height:0;height:auto!important;position:relative;overflow:hidden}
+.rpage .fit .scroll{flex:1 1 0;min-height:0;max-height:none!important;overflow:auto}
+.rpage .fit .noscroll{overflow:hidden}.rpage .fit .noscroll .tb th,.rpage .fit .noscroll .tb td{padding:var(--py,3px) 6px;line-height:1.15}
+.rpage .fit .tb{font-size:12px}.rpage .fit .tb th,.rpage .fit .tb td{padding:3px 6px}
+#stage{position:absolute;left:-20000px;top:0;width:1328px}
+.rpage{width:1328px;height:766px;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;overflow:hidden;position:relative;font-size:13px}
+.rpage .pg{flex:1;min-height:0;padding:8px 12px;display:flex;flex-direction:column}
+.rhdr{height:44px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:3px solid var(--teal)}
+.rhdr .logo{height:30px;width:auto}.rhdr .rt{font-size:18px;font-weight:700;flex:1}.rhdr .ri,.rhdr .rn{font-size:11.5px;color:#dbe4ee}
+.rcover{background:var(--ink) center/cover no-repeat;align-items:center;justify-content:center}
+.rcover .glass{width:560px;height:330px;border-radius:16px;background:#fff;border-top:6px solid var(--teal);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.rcover .glass img{width:300px;height:auto;margin-bottom:8px}
+.rcover .t1{font-size:21px;font-weight:700}.rcover .t2{font-size:15px;color:var(--muted)}
+.ovl{position:fixed;inset:0;background:rgba(19,40,63,.78);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:14px}
+.ovl .note{color:#dbe4ee}
+.ovl .pbar{width:320px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}.ovl .pbar i{display:block;height:100%;background:var(--teal);width:0;transition:width .15s}
+.ptitle{display:none}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:996pt 576pt;margin:0}
+  html,body{background:var(--bg)!important;background-image:none!important;margin:0}
+  body.printing>*:not(#stage){display:none!important}
+  #stage{position:static!important;left:auto!important;width:auto!important}
+  .rpage{page-break-after:always;break-after:page}
+  .rpage:last-child{page-break-after:auto;break-after:auto}
+  .nav,.tools,.period,.bar,.foot{display:none!important}
+}
+.print-title{display:none;font-size:16px;font-weight:700;margin-bottom:6px}
+
+/* Portada de entrada */
+#gate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;overflow:hidden;transition:opacity .5s}
+#gate.g-out{opacity:0;pointer-events:none}
+#gate .g-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 18% 12%,rgba(0,150,138,.45),transparent 55%),radial-gradient(ellipse at 85% 88%,rgba(106,76,226,.40),transparent 55%),linear-gradient(150deg,#13283f,#0c1a2b)}
+#gate .g-bg:after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+#gate .g-dim{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(8,16,28,.45))}
+#gate .g-hero,#gate .g-card{position:relative;z-index:1;transition:opacity .25s,transform .25s}
+#gate .g-hero{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;text-align:center}
+#gate .g-hidden{opacity:0;pointer-events:none;transform:translateY(8px);position:absolute}
+#gate .g-logo{width:min(340px,70vw);height:auto}
+#gate .g-title{margin:0;font-size:clamp(15px,2.6vw,20px);letter-spacing:.35em;padding-left:.35em;font-weight:500;color:#cfe9e5;text-transform:uppercase}
+#gate .g-btn{margin-top:10px;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:12px 48px;font-size:15px;font-weight:600;letter-spacing:.08em;cursor:pointer;transition:background .2s,transform .1s;box-shadow:0 6px 20px rgba(0,150,138,.35)}
+#gate .g-btn:hover{background:var(--teal-d)}#gate .g-btn:active{transform:scale(.98)}#gate .g-btn:disabled{opacity:.7;cursor:default}
+#gate .g-card{width:min(360px,calc(100vw - 32px));background:#fff;color:var(--txt);border-radius:14px;border-top:5px solid var(--teal);padding:22px 24px;display:flex;flex-direction:column;align-items:stretch;gap:10px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+#gate .g-logo-s{width:150px;height:auto;align-self:center;margin-bottom:4px}
+#gate .g-lbl{text-align:center;font-size:14px;color:var(--ink2)}
+#gate .g-inp{background:var(--panel2);border:1px solid #b9c3cf;border-radius:8px;padding:10px 12px;font-size:18px;text-align:center;letter-spacing:.3em;color:var(--txt);outline:none}
+#gate .g-inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,150,138,.25)}
+#gate .g-err{min-height:18px;text-align:center;font-size:13px;color:var(--neg)}
+#gate .g-btn-s{margin-top:0;padding:10px 0;width:100%}
+#gate .g-shake{animation:gshake .35s}
+@keyframes gshake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media print{#gate{display:none!important}}
+
+
+.tb.nuevas tr.grp td{font-weight:700;background:#eef6f5;border-bottom:1px solid var(--line)}
+.tb.nuevas tr.sub td:nth-child(2){padding-left:14px}
+.tb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* Botón Reporte PDF (verde azulado) y encabezado un poco más grande en pantallas anchas */
+.btn.rep{background:var(--teal);border-color:var(--teal);font-weight:600}
+.btn.rep:hover{background:var(--teal-d)}
+@media screen and (min-width:901px){
+  .hdr{padding:8px 16px;gap:14px}
+  .brand .logo{height:42px}
+  .nav{gap:6px;justify-content:space-between}
+  .nav button{flex:1 1 auto;font-size:13.5px;padding:7px 12px;min-height:38px;border-radius:7px}
+  @media (max-width:1780px){.hdr{gap:10px;padding:8px 12px}.nav{gap:4px}.nav button{font-size:13px;padding:7px 8px}.btn{padding:7px 10px;font-size:13px}.brand .logo{height:38px}.period{gap:4px}}
+  .btn{font-size:13.5px;padding:7px 14px;min-height:38px;border-radius:7px}
+  .period .lbl{font-size:12px}.period .sel{font-size:13.5px;min-height:38px}
+  .tools{gap:8px}
+  @media (max-width:1440px){.hdr{gap:8px;padding:8px 10px}.nav{gap:3px}.nav button{font-size:12.5px;padding:7px 6px}.btn{padding:7px 8px;font-size:12.5px}.tools{gap:5px}.brand .logo{height:36px}.period .lbl{font-size:11px}}
+  @media (max-width:1300px){.period .lbl{display:none}.nav button{padding:7px 5px;font-size:12px}.brand .logo{height:32px}}
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head><body>
+<main id="main"></main>
+<script>window.__ADMIN__=false;window.__K__='';</script>
+<script>
+/* Marca (logo SVG propio, sin archivos externos) */
+const MARCA = { nombre: 'Valtria Capital', version: '2026-12-13b', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzYiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCAyMzYgNTIiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI0MiIgcj0iMi4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSIvPjx0ZXh0IHg9IjU0IiB5PSIzMiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjQiIGZpbGw9IiNmZmZmZmYiPlZhbHRyaWE8L3RleHQ+PHRleHQgeD0iNTUuNSIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSI0LjYiIGZpbGw9IiM3ZmQ2Y2MiPkNBUElUQUw8L3RleHQ+PC9zdmc+', logoClaro: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzYiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCAyMzYgNTIiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI0MiIgcj0iMi4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSIvPjx0ZXh0IHg9IjU0IiB5PSIzMiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjQiIGZpbGw9IiMxMzI4M2YiPlZhbHRyaWE8L3RleHQ+PHRleHQgeD0iNTUuNSIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSI0LjYiIGZpbGw9IiMwMDdhNzAiPkNBUElUQUw8L3RleHQ+PC9zdmc+' };
+/* Formato es-ES (euros) y utilidades de DOM seguras (nunca innerHTML con datos). */
+const F = (() => {
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const ok = v => typeof v === 'number' && isFinite(v);
+  const nf = {}, num = (v, d = 0) => { if (!ok(v)) return '–'; const f = nf[d] || (nf[d] = new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })); return f.format(v); };
+  const compact = (v, d = 2) => {
+    if (!ok(v)) return '–';
+    const a = Math.abs(v);
+    if (a >= 1e6) return num(v / 1e6, d) + ' M';
+    if (a >= 1e3) return num(v / 1e3, d) + ' mil';
+    return num(v, 0);
+  };
+  const money = (v, d = 0) => ok(v) ? num(v, d) + ' €' : '–';
+  const pct = (v, d = 2) => ok(v) ? num(v, d) + ' %' : '–';
+  const mes = ym => (typeof ym === 'string' && /^\d{4}-\d{2}/.test(ym)) ? MES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4) : String(ym == null ? '' : ym);
+  const mesCorto = ym => (typeof ym === 'string' && /^\d{4}-\d{2}/.test(ym)) ? MES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(2, 4) : String(ym == null ? '' : ym);
+  const addM = (ym, k) => { const t = (+ym.slice(0, 4)) * 12 + (+ym.slice(5, 7) - 1) + k, y = Math.floor(t / 12), m = t - y * 12 + 1; return y + '-' + (m < 10 ? '0' : '') + m; };
+  const cur = v => { if (!ok(v)) return '–'; const a = Math.abs(v); return a >= 1e6 ? num(v / 1e6, 2) + ' M€' : a >= 1e3 ? num(v / 1e3, 1) + ' mil €' : num(v, 0) + ' €'; };
+  const cls = v => ok(v) ? (v < 0 ? 'neg' : '') : '';
+  return { num, compact, cur, money, pct, mes, mesCorto, addM, cls, ok, MES };
+})();
+
+/** h('div', {class:'x', onclick:fn}, [hijos o texto]) — todo texto va por textContent. */
+function h(tag, attrs, kids) {
+  const el = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(k => {
+    const v = attrs[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : String(v));
+  });
+  [].concat(kids === undefined ? [] : kids).forEach(c => {
+    if (c === null || c === undefined || c === false) return;
+    el.appendChild(c && c.nodeType ? c : document.createTextNode(String(c)));
+  });
+  return el;
+}
+
+</script>
+<script>
+/* Tema ECharts Valtria (claro). Paleta categórica validada (contraste y daltonismo): ver marca/paleta.md. Se aplica con echarts.init(el, 'demo'). */
+(function () {
+  if (typeof echarts === 'undefined') return;
+  const axis = { axisLine: { lineStyle: { color: '#b9c3cf' } }, axisTick: { show: false }, axisLabel: { color: '#4d5b69' }, splitLine: { lineStyle: { color: '#e6eaf0' } } };
+  echarts.registerTheme('demo', {
+    color: ['#00968a', '#6a4ce2', '#e8632f', '#2f6fd6', '#c48106', '#a03a5a', '#2f9a3a', '#d64f8f'],
+    backgroundColor: 'transparent',
+    textStyle: { color: '#18222e', fontFamily: 'Inter, Segoe UI, system-ui, Arial, sans-serif' },
+    title: { textStyle: { color: '#18222e' } },
+    legend: { textStyle: { color: '#33414f' } },
+    tooltip: { backgroundColor: '#ffffff', borderColor: '#dce2ea', textStyle: { color: '#18222e' }, extraCssText: 'box-shadow:0 6px 18px rgba(19,40,63,.15);border-radius:8px' },
+    categoryAxis: axis, valueAxis: axis, timeAxis: axis
+  });
+})();
+
+</script>
+<script>
+/* Ayudas comunes para los gráficos ECharts. */
+const Ch = (() => {
+  /* Roles fijos: el color sigue a la entidad (Alfa/Beta) o al rol (año anterior = gris neutro), nunca al ranking. */
+  const C = { alfa: '#00968a', beta: '#6a4ce2', prev: '#9aa5b1', total: '#2f6fd6', acc: '#e8632f', plum: '#a03a5a', neg: '#c8363a', pos: '#007a70', lbl: '#4d5b69' };
+  /* 8 tonos en orden fijo; a partir del 9.º, gris neutro (se pliegan como resto). */
+  const PAL = ['#00968a', '#6a4ce2', '#e8632f', '#2f6fd6', '#c48106', '#a03a5a', '#2f9a3a', '#d64f8f'];
+  const pal = i => i < PAL.length ? PAL[i] : (i % 2 ? '#8a96a3' : '#a3adb8');
+  const wrap = n => String(n == null ? '' : n).split(' ').join('\n');
+  const narrow = el => el.clientWidth < 620;
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const lbl = (v, d = 1) => F.compact(v, d);
+  const cat = (names, el, extra) => Object.assign({ type: 'category', data: names, axisLabel: { interval: 0, rotate: narrow(el) ? 45 : 0, color: C.lbl, fontSize: 11, formatter: wrap } }, extra || {});
+  /** tooltip de eje con valores en euros */
+  const tip = (fmt) => ({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => {
+    const rows = [].concat(ps).filter(p => p.value !== undefined && p.seriesName && p.seriesName !== '_total');
+    return '<b>' + esc(String(rows[0] ? rows[0].axisValueLabel : '').replace(/\n/g, ' ')) + '</b><br>' + rows.map(p => p.marker + esc(p.seriesName) + ': <b>' + (fmt || F.money)(Array.isArray(p.value) ? p.value[1] : p.value) + '</b>').join('<br>');
+  } });
+  // Ventana inicial: por defecto los ÚLTIMOS vis elementos (series de tiempo); con inicio=true los PRIMEROS (rankings ordenados de mayor a menor)
+  const zoom = (n, vis, el, inicio) => n > vis ? [{ type: 'inside', start: inicio ? 0 : 100 - vis / n * 100, end: inicio ? vis / n * 100 : 100 }, { type: 'slider', height: 14, bottom: 4, start: inicio ? 0 : 100 - vis / n * 100, end: inicio ? vis / n * 100 : 100, borderColor: '#dce2ea', fillerColor: 'rgba(0,150,138,.18)', textStyle: { color: '#5e6b78' } }] : [];
+  return { C, PAL, pal, wrap, narrow, lbl, cat, tip, zoom, esc };
+})();
+
+</script>
+
+<script>
+/* Capa de acceso a datos: Apps Script (google.script.run) en producción; Mock en localhost (?mock=1 o sin google). */
+const API = (() => {
+  const enGoogle = typeof google !== 'undefined' && google.script && google.script.run;
+  const usarMock = !enGoogle && typeof Mock !== 'undefined';
+  const cache = {};
+  function llamar(fn, args) {
+    return new Promise((ok, ko) => {
+      if (!enGoogle) return ko(new Error('Sin conexión con el backend (abre la web app de Apps Script o la demo con datos de ejemplo).'));
+      const r = google.script.run.withSuccessHandler(ok).withFailureHandler(e => ko(new Error((e && e.message) || String(e))));
+      r[fn].apply(r, args.concat([window.__K__ || ''])); // clave de acceso (inyectada por doGet)
+    });
+  }
+  function memo(key, f, refrescar) {
+    if (!refrescar && cache[key]) return cache[key];
+    const p = f(); cache[key] = p; p.catch(() => { delete cache[key]; }); return p;
+  }
+  return {
+    esMock: usarMock,
+    /** Portada: valida el código (no lanza; devuelve {ok, requiere, msg}). */
+    acceso: k => usarMock ? Promise.resolve({ ok: k === '123456', requiere: true, msg: k ? 'Código incorrecto' : undefined }) : new Promise((ok, ko) => { if (!enGoogle) return ko(new Error('Sin conexión')); google.script.run.withSuccessHandler(ok).withFailureHandler(ko).acceso(k || ''); }),
+    estado: () => usarMock ? Mock.estado() : llamar('getEstado', []),
+    /** Una sola llamada: estado + las 10 vistas del período (precalculadas en el servidor). */
+    inicio: M => usarMock ? Mock.inicio(M) : llamar('getInicio', [M || null]),
+    /** Guarda las vistas recibidas en la memoria del navegador: cambiar de pestaña pasa a ser instantáneo. */
+    sembrar: (M, vistas) => { Object.keys(vistas || {}).forEach(n => { cache['v|' + n + '|' + JSON.stringify({ periodoReporte: M })] = Promise.resolve(vistas[n]); }); },
+    /** Fuerza al servidor a releer el Sheet y recalcular (botón Actualizar). */
+    refrescar: () => usarMock ? Promise.resolve() : llamar('refrescarCache', []),
+    vista: (nombre, prm, refrescar) => {
+      const p = {}; ['periodoReporte', 'desde', 'hasta', 'periodo'].forEach(k => { if (prm && prm[k]) p[k] = prm[k]; });
+      return memo('v|' + nombre + '|' + JSON.stringify(p), () => usarMock ? Mock.vista(nombre, p) : llamar('getVista', [nombre, p]), refrescar);
+    },
+    nuevasCuentas: M => memo('n|' + M, () => usarMock ? Mock.nuevas(M) : llamar('getNuevasCuentas', [M])),
+    calidad: M => memo('c|' + M, () => usarMock ? Mock.calidad(M) : llamar('getControlCalidad', [M])),
+    limpiar: () => { Object.keys(cache).forEach(k => delete cache[k]); }
+  };
+})();
+
+</script>
+<script>
+/* Portada de entrada: fondo + logo + "REPORTS" + botón Entrar → ventana de código.
+   El código es la propiedad CLAVE_ACCESO del servidor; sin ella no se cargan datos. Se recuerda en el dispositivo. */
+const Gate = (() => {
+  const LOGO = MARCA.logo;
+  const LS = 'valtria_k';
+  const get = () => { try { return localStorage.getItem(LS) || ''; } catch (e) { return ''; } };
+  const put = v => { try { v ? localStorage.setItem(LS, v) : localStorage.removeItem(LS); } catch (e) {} };
+
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+
+  function abrir(alEntrar) {
+    const qs = new URLSearchParams(location.search);
+    // En localhost con datos de ejemplo no hay clave: salta la portada (se fuerza con &gate=1 para probarla)
+    if (API.esMock && qs.get('gate') !== '1') return alEntrar();
+
+    const root = el('div'); root.id = 'gate';
+    root.appendChild(el('div', 'g-bg')); root.appendChild(el('div', 'g-dim'));
+
+    // Título
+    const hero = el('div', 'g-hero');
+    const logo = el('img', 'g-logo'); logo.src = LOGO; logo.alt = MARCA.nombre;
+    const t = el('h1', 'g-title', 'Reporte gerencial');
+    const bEntrar = el('button', 'g-btn', 'Entrar'); bEntrar.type = 'button';
+    hero.append(logo, t, bEntrar);
+
+    // Ventana de código
+    const card = el('form', 'g-card g-hidden'); card.setAttribute('autocomplete', 'off'); card.noValidate = true;
+    const logo2 = el('img', 'g-logo-s'); logo2.src = MARCA.logoClaro; logo2.alt = MARCA.nombre;
+    const lbl = el('label', 'g-lbl', 'Introduce el código para entrar'); lbl.htmlFor = 'g-code';
+    const inp = el('input', 'g-inp'); inp.id = 'g-code'; inp.type = 'password'; inp.autocomplete = 'off'; inp.maxLength = 64; inp.spellcheck = false;
+    inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off');
+    const err = el('div', 'g-err'); err.setAttribute('role', 'alert');
+    const bOk = el('button', 'g-btn g-btn-s', 'Entrar'); bOk.type = 'submit';
+    card.append(logo2, lbl, inp, err, bOk);
+
+    root.append(hero, card);
+    document.body.appendChild(root);
+
+    let ocupado = false;
+    const salir = k => {
+      window.__K__ = k || '';
+      root.classList.add('g-out');
+      setTimeout(() => root.remove(), 500);
+      alEntrar();
+    };
+    const verificar = k => API.acceso(k).catch(e => ({ ok: false, msg: 'No se pudo conectar. Inténtalo de nuevo.', red: true }));
+    const mostrarCodigo = msg => {
+      hero.classList.add('g-hidden');
+      setTimeout(() => { card.classList.remove('g-hidden'); inp.focus(); }, 250);
+      err.textContent = msg || '';
+    };
+    const libre = () => { ocupado = false; bEntrar.disabled = bOk.disabled = false; bEntrar.textContent = 'Entrar'; bOk.textContent = 'Entrar'; };
+
+    bEntrar.addEventListener('click', async () => {
+      if (ocupado) return; ocupado = true; bEntrar.disabled = true; bEntrar.textContent = 'Verificando…';
+      const guardada = window.__K__ || get();
+      const r = await verificar(guardada);            // vacío: el servidor dice si hace falta código (sin penalizar)
+      if (r.ok) return salir(guardada);
+      if (guardada && !r.red) put('');               // la guardada ya no sirve
+      libre(); mostrarCodigo(guardada && r.msg ? r.msg : (r.red ? r.msg : ''));
+    });
+    card.addEventListener('submit', async ev => {
+      ev.preventDefault(); if (ocupado) return;
+      const k = inp.value.trim(); if (!k) { err.textContent = 'Escribe el código.'; inp.focus(); return; }
+      ocupado = true; bOk.disabled = true; bOk.textContent = 'Verificando…'; err.textContent = '';
+      const r = await verificar(k);
+      if (r.ok) { put(k); return salir(k); }
+      libre(); err.textContent = r.msg || 'Código incorrecto';
+      card.classList.remove('g-shake'); void card.offsetWidth; card.classList.add('g-shake');
+      inp.value = ''; inp.focus();
+    });
+    setTimeout(() => bEntrar.focus(), 300);
+  }
+  return { abrir };
+})();
+
+</script>
+<script>
+/* Impresión (una solapa en una hoja 16:9) y "Generar reporte" (portada + 10 pestañas).
+   Técnica: se arma un "stage" fuera de pantalla con páginas de 1328x766 px (= 996x576 pt, 16:9),
+   cada gráfico se congela como imagen y @media print muestra solo el stage. Todo texto va por h() (sin innerHTML). */
+const Reporte = (() => {
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const largo = ym => { const m = MESES[+String(ym).slice(5, 7) - 1] || ''; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + String(ym).slice(0, 4); };
+  let stage = null, ovl = null;
+  const logo = () => MARCA.logo;
+
+  function limpiar() {
+    if (stage) { stage.remove(); stage = null; }
+    if (ovl) { ovl.remove(); ovl = null; }
+    document.body.classList.remove('printing');
+  }
+  function nuevoStage() { limpiar(); stage = h('div', { id: 'stage' }); document.body.appendChild(stage); return stage; }
+  const imprimiendo = () => document.body.classList.contains('printing');
+
+  function chartFn(list) {
+    return (box, option) => {
+      if (typeof echarts === 'undefined') { box.textContent = 'Sin librería de gráficos'; return null; }
+      if (option.dataZoom) option.dataZoom = option.dataZoom.filter(z => z.type !== 'slider');   // sin barra deslizante en papel
+      const c = echarts.init(box, 'demo', { renderer: 'canvas' });
+      // treemap: con animation:false no dibuja las etiquetas; el resto de los gráficos (donut, líneas) necesita animation:false para salir completo
+      const trm = (option.series || []).some(x => x.type === 'treemap');
+      c.setOption(Object.assign(trm ? { animationDuration: 0, animationDurationUpdate: 0 } : { animation: false }, option)); list.push({ c: c, box: box }); return c;
+    };
+  }
+  function congelar(list) {
+    list.forEach(x => {
+      try { const url = x.c.getDataURL({ pixelRatio: 2, backgroundColor: 'transparent' }); x.c.dispose(); x.box.textContent = ''; x.box.appendChild(h('img', { src: url, alt: '', style: 'width:100%;height:100%;display:block' })); }
+      catch (e) { if (window.console) console.error(e); }
+    });
+  }
+  function ajustarTablas(rp) {
+    [].forEach.call(rp.querySelectorAll('.scroll'), sc => {
+      const tb = sc.querySelector('table'); if (!tb) return;
+      let fs = 12, pd = 3;
+      while (sc.scrollHeight > sc.clientHeight + 1 && fs > 7.5) {
+        fs -= 0.5; pd = Math.max(1, pd - 0.25); tb.style.fontSize = fs + 'px';
+        [].forEach.call(tb.querySelectorAll('th,td'), c => { c.style.padding = pd + 'px 6px'; });
+      }
+      sc.style.overflow = 'hidden';
+    });
+  }
+  function franja(titulo, info, n, total) {
+    return h('div', { class: 'rhdr' }, [h('img', { class: 'logo', src: logo(), alt: MARCA.nombre }), h('div', { class: 'rt' }, titulo), h('div', { class: 'ri' }, info), h('div', { class: 'rn' }, n + ' / ' + total)]);
+  }
+  function portada(M) {
+    return h('div', { class: 'rpage rcover', style: 'background-image:radial-gradient(ellipse at 18% 12%,rgba(0,150,138,.45),transparent 55%),radial-gradient(ellipse at 85% 88%,rgba(106,76,226,.4),transparent 55%),linear-gradient(150deg,#13283f,#0c1a2b)' }, [h('div', { class: 'glass' }, [
+      h('img', { src: MARCA.logoClaro, alt: MARCA.nombre }), h('div', { class: 't1' }, 'Reporte mensual de ' + largo(M)), h('div', { class: 't2' }, '(Comisiones ' + largo(F.addM(M, -1)) + ')')])]);
+  }
+  function pagina(o, def, titulo, data, st, n, total) {
+    const info = 'Reporte ' + largo(st.M) + ' · Comisiones ' + largo(F.addM(st.M, -1)) + (data && data.desde && data.hasta && def.rango ? ' · Período ' + F.mes(data.desde) + ' – ' + F.mes(data.hasta) : '');
+    const box = h('div', { class: 'pg' }), rp = h('div', { class: 'rpage' }, [franja(titulo, info, n, total), box]);
+    stage.appendChild(rp);      // debe estar en el DOM antes de dibujar (los gráficos miden su contenedor)
+    const list = [];
+    try { def.render({ el: box, data: data, state: Object.assign({}, st), chart: chartFn(list), api: o.api }); }
+    catch (e) { box.appendChild(h('div', { class: 'state err' }, 'Error al dibujar la página: ' + e.message)); if (window.console) console.error(e); }
+    congelar(list); ajustarTablas(rp);
+  }
+
+  /** Síncrono: una sola solapa (la que está en pantalla) → una hoja. Lo usa beforeprint. */
+  function armarActual(o) {
+    const cur = o.actual(); if (!cur || !cur.data || !o.pages[cur.page]) return false;
+    nuevoStage(); pagina(o, o.pages[cur.page], o.titleOf(cur.page), cur.data, cur.st, 1, 1);
+    document.body.classList.add('printing'); return true;
+  }
+
+  /** Asíncrono: carga las 10 vistas del período elegido, arma portada + 10 hojas y abre el diálogo de impresión. */
+  async function generar(o) {
+    const M = o.st.M; if (!M || ovl) return;
+    nuevoStage();
+    const total = o.order.length + 1, bar = h('i'), txt = h('div', null, 'Preparando reporte…');
+    ovl = h('div', { class: 'ovl', role: 'status' }, [h('span', { class: 'spin' }), txt, h('div', { class: 'pbar' }, bar), h('div', { class: 'note' }, 'Se abrirá el cuadro de impresión: elige "Guardar como PDF".')]);
+    document.body.appendChild(ovl);
+    const prog = (i, t) => { txt.textContent = t; bar.style.width = Math.round(i / total * 100) + '%'; };
+    try {
+      stage.appendChild(portada(M));
+      for (let i = 0; i < o.order.length; i++) {
+        const id = o.order[i][0], titulo = o.order[i][1], def = o.pages[id];
+        prog(i, 'Cargando ' + titulo + ' (' + (i + 1) + ' de ' + o.order.length + ')…');
+        let data = null, err = null;
+        try { data = await o.api.vista(id, { periodoReporte: M }); if (id === 'cuentas') await o.api.nuevasCuentas(M).catch(() => null); } catch (e) { err = e; }
+        if (err || !def) { stage.appendChild(h('div', { class: 'rpage' }, [franja(titulo, '', i + 2, total), h('div', { class: 'pg' }, h('div', { class: 'state err' }, 'No se pudo cargar: ' + (err ? err.message : 'página no disponible')))])); }
+        else { pagina(o, def, titulo, data, { M: M, desde: data.desde || null, hasta: data.hasta || null, admin: false }, i + 2, total); }
+        await new Promise(r => setTimeout(r, 30));
+      }
+      prog(total, 'Listo');
+      document.body.classList.add('printing');
+      if (ovl) { ovl.remove(); ovl = null; }
+      await new Promise(r => setTimeout(r, 150));
+      window.print();
+    } catch (e) {
+      limpiar(); alert('No se pudo generar el reporte: ' + e.message);
+    }
+  }
+  return { generar, armarActual, limpiar, imprimiendo };
+})();
+
+</script>
+<script>
+/* Shell del tablero: navegación, selector de período, carga de vistas, estados de carga/error. */
+const Pages = {};   // cada bloque de página registra Pages[id] = { id, title, rango?, rangoLabel?, render(ctx) }
+const ORDER = [   // [id, título completo, etiqueta corta para la barra]
+  ['comisiones', 'Comisiones Brutas', 'Comisiones'], ['comparacion', 'Comparación Comisiones Brutas', 'Comp. Comisiones'], ['productores', 'Productores', 'Productores'], ['cuentas', 'Cuentas', 'Cuentas'], ['aum', 'AUM', 'AUM'],
+  ['roa', 'ROA', 'ROA'], ['comparacionRoa', 'Comparación ROA', 'Comp. ROA'], ['activos', 'Activos', 'Activos'], ['resultado', 'Resultado Mensual', 'Resultado'], ['detalle', 'Detalle Resultados', 'Detalle']
+];
+const ADMIN_PAGE = ['calidad', 'Auditoría de datos', 'Auditoría'];
+
+const App = (() => {
+  const st = { page: 'comisiones', M: null, desde: null, hasta: null, reportes: [], estado: null, admin: false };
+  let charts = [], token = 0, el = {}, cur = null;
+
+  function safe(f, d) { try { return f(); } catch (e) { return d; } }
+  function readHash() {
+    const m = (location.hash || '').replace(/^#\/?/, '').split('?'), q = {};
+    (m[1] || '').split('&').forEach(x => { const kv = x.split('='); if (kv[0]) q[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || ''); });
+    return { page: m[0] || '', q: q };
+  }
+  function writeHash() {
+    const q = []; if (st.M) q.push('p=' + st.M); if (st.desde) q.push('desde=' + st.desde); if (st.hasta) q.push('hasta=' + st.hasta);
+    safe(() => history.replaceState(null, '', '#/' + st.page + (q.length ? '?' + q.join('&') : '')));
+  }
+  const pageDef = id => Pages[id];
+  const titleOf = id => (ORDER.concat([ADMIN_PAGE]).filter(x => x[0] === id)[0] || [0, id])[1];
+
+  const reflow = () => setTimeout(() => charts.forEach(c => safe(() => c.resize())), 30);
+  safe(() => { window.addEventListener('beforeprint', reflow); window.addEventListener('afterprint', reflow); if (window.matchMedia) matchMedia('print').addEventListener('change', reflow); });
+  function disposeCharts() { charts.forEach(c => safe(() => c.dispose())); charts = []; }
+  function ctxChart(box, option) {
+    if (typeof echarts === 'undefined') { box.textContent = 'No se pudo cargar la librería de gráficos (ECharts).'; return null; }
+    const c = echarts.init(box, 'demo'); c.setOption(option); charts.push(c); return c;
+  }
+
+  function buildHeader() {
+    const nav = h('nav', { class: 'nav', 'aria-label': 'Páginas' });
+    ORDER.concat(st.admin ? [ADMIN_PAGE] : []).forEach(([id, t, c]) => nav.appendChild(h('button', { 'data-p': id, title: t, onclick: () => go(id) }, c || t)));
+    el.nav = nav;
+    el.period = h('div', { class: 'period' });
+    const tools = h('div', { class: 'tools' }, [
+      h('button', { class: 'btn', title: 'Actualizar datos desde el Sheet', 'aria-label': 'Actualizar', onclick: () => { API.limpiar(); load(true, API.refrescar().then(() => API.inicio(st.M)).then(r => { API.sembrar(r.M, r.vistas); st.estado = r.estado; pie(); })); } }, '↻'),
+      h('button', { class: 'btn', title: 'Imprimir o guardar como PDF la página actual', 'aria-label': 'Imprimir página', onclick: () => window.print() }, '🖨 Imprimir')
+    ]);
+    el.tools = tools;
+    const hdr = h('header', { class: 'hdr' }, [h('div', { class: 'brand' }, [h('img', { class: 'logo', src: MARCA.logo, alt: MARCA.nombre })]), nav, el.period, tools]);
+    document.body.insertBefore(hdr, document.body.firstChild);
+  }
+  function renderPeriod() {
+    const p = el.period; p.textContent = '';
+    const rep = st.reportes.slice().reverse();
+    p.appendChild(h('span', { class: 'lbl', title: 'Contempla gastos, AUM y activos del mes seleccionado y comisiones, ROA y facturación del mes anterior.' }, 'Período ⓘ'));
+    p.appendChild(h('select', { class: 'sel', 'aria-label': 'Período de reporte', onchange: e => setPeriodo(e.target.value) }, rep.map(m => h('option', { value: m, selected: m === st.M }, m))));
+  }
+  const repOpts = () => ({ st: st, order: ORDER, pages: Pages, api: API, titleOf: titleOf, actual: () => cur });
+  function buildReporteBtn() {
+    if (typeof Reporte === 'undefined' || el.btnRep) return;
+    el.btnRep = h('button', { class: 'btn rep', title: 'Genera un PDF con todas las pestañas del período elegido', onclick: () => Reporte.generar(repOpts()) }, '📄 Reporte PDF');
+    el.tools.appendChild(el.btnRep);
+  }
+
+  function buildBar() {
+    el.bar = h('div', { class: 'bar' });
+    el.main.parentNode.insertBefore(el.bar, el.main);
+  }
+  function renderBar() {
+    const def = pageDef(st.page) || {}, bar = el.bar; bar.textContent = '';
+    if (!def.rango) { bar.style.display = 'none'; return; }
+    bar.style.display = '';
+    const com = def.rango === 'com', ult = st.reportes[st.reportes.length - 1];
+    const mn = com ? F.addM(st.reportes[0], -13) : st.reportes[0].slice(0, 4) + '-01', mx = com ? F.addM(ult, -1) : ult;
+    const mk = (k, v) => h('input', { type: 'month', class: 'inp', value: v || '', min: mn, max: mx, 'aria-label': k, onchange: e => { st[k] = e.target.value || null; load(); } });
+    bar.appendChild(h('span', { class: 'lbl', title: 'Seleccionar el primer día del mes para incluirlo en la comparación' }, (def.rangoLabel || 'FILTRO ÚLTIMOS RESULTADOS').replace(/\s*\(.*\)\s*$/, '') + ' ⓘ'));
+    bar.appendChild(mk('desde', st.desde)); bar.appendChild(mk('hasta', st.hasta));
+  }
+
+  function setPeriodo(m) { st.M = m; st.desde = null; st.hasta = null; load(false, API.inicio(m).then(r => API.sembrar(r.M, r.vistas))); }
+  function go(id) { st.page = id; st.desde = null; st.hasta = null; load(); }
+
+  function markNav() { [].forEach.call(el.nav.querySelectorAll('button'), b => b.classList.toggle('on', b.getAttribute('data-p') === st.page)); }
+
+  function load(refrescar, espera) {
+    const my = ++token, def = pageDef(st.page);
+    disposeCharts(); markNav(); renderPeriod(); renderBar(); writeHash();
+    el.main.textContent = '';
+    if (!def) { el.main.appendChild(h('div', { class: 'state err' }, 'Página no disponible: ' + st.page)); return; }
+    el.main.appendChild(h('div', { class: 'state' }, [h('span', { class: 'spin' }), 'Cargando ' + titleOf(st.page) + '…']));
+    const p = (espera ? espera.catch(() => null) : Promise.resolve()).then(() => st.page === 'calidad' ? API.calidad(st.M) : API.vista(st.page, { periodoReporte: st.M, desde: st.desde, hasta: st.hasta }, refrescar));
+    p.then(data => {
+      if (my !== token) return;
+      if (st.tCarga == null) { st.tCarga = (performance.now() - t0) / 1000; pie(); }
+      if (def.rango) { let ch = false; if (!st.desde && data.desde) { st.desde = data.desde; ch = true; } if (!st.hasta && data.hasta) { st.hasta = data.hasta; ch = true; } if (ch) { renderBar(); writeHash(); } }
+      cur = { page: st.page, data: data, st: { M: st.M, desde: st.desde, hasta: st.hasta, admin: st.admin } };
+      el.main.textContent = '';
+      el.main.appendChild(h('div', { class: 'print-title' }, MARCA.nombre + ' — ' + titleOf(st.page) + ' — Período reporte ' + st.M));
+      el.main.appendChild(h('h1', { class: 'pt' }, titleOf(st.page)));
+      const box = h('div', { class: 'pg' }); el.main.appendChild(box);
+      try { def.render({ el: box, data: data, state: st, chart: ctxChart, api: API }); }
+      catch (e) { box.appendChild(h('div', { class: 'state err' }, 'Error al dibujar la página: ' + e.message)); if (window.console) console.error(e); }
+    }).catch(e => {
+      if (my !== token) return;
+      el.main.textContent = '';
+      el.main.appendChild(h('div', { class: 'state err' }, [h('p', null, 'No se pudieron cargar los datos.'), h('p', { class: 'note' }, e.message), h('button', { class: 'btn gold', onclick: () => load(true) }, 'Reintentar')]));
+    });
+  }
+
+  const t0 = performance.now();
+  function pie() {
+    if (!el.foot || !st.estado) return;
+    el.foot.textContent = MARCA.nombre + ' · web ' + MARCA.version + ' · servidor ' + (st.estado.version || '¿vieja?') + ' · ventana ' + (st.estado.ventana || '13') + ' m · Datos generados: ' + String(st.estado.generado || '').replace('T', ' ').slice(0, 16) + (st.tCarga != null ? ' · cargó en ' + st.tCarga.toFixed(1).replace('.', ',') + ' s' : '') + ' ';
+    if (API.esMock) el.foot.appendChild(h('span', { class: 'badge' }, 'DATOS DE EJEMPLO'));
+  }
+  function start() {
+    el.main = document.getElementById('main');
+    const hs = readHash(), qs = new URLSearchParams(location.search);
+    st.admin = window.__ADMIN__ === true || qs.get('admin') === '1' || safe(() => sessionStorage.getItem('valtria_admin') === '1', false);
+    if (qs.get('admin') === '1') safe(() => sessionStorage.setItem('valtria_admin', '1'));
+    buildHeader(); buildBar(); el.main.classList.add('fitmain');
+    el.main.appendChild(h('div', { class: 'state' }, [h('span', { class: 'spin' }), 'Conectando…']));
+    API.inicio(hs.q.p).then(r => {
+      const e = r.estado; API.sembrar(r.M, r.vistas);
+      st.estado = e; st.reportes = (e.reportes || []).slice().sort();
+      st.M = r.M;
+      if (!st.M) throw new Error('No hay períodos disponibles en el Sheet.');
+      buildReporteBtn();
+      if (hs.page && (pageDef(hs.page))) st.page = hs.page;
+      if (hs.q.desde) st.desde = hs.q.desde; if (hs.q.hasta) st.hasta = hs.q.hasta;
+      el.foot = h('div', { class: 'foot' }); document.body.appendChild(el.foot); pie();
+      load();
+    }).catch(e => { el.main.textContent = ''; el.main.appendChild(h('div', { class: 'state err' }, [h('p', null, 'No se pudo conectar con el backend.'), h('p', { class: 'note' }, e.message)])); });
+    window.addEventListener('hashchange', () => {   // botón Atrás/Adelante o enlace directo
+      const x = readHash(); if (!st.M || !x.page || !pageDef(x.page)) return;
+      const p = (x.q.p && st.reportes.indexOf(x.q.p) >= 0) ? x.q.p : st.M;
+      if (x.page === st.page && p === st.M && (x.q.desde || null) === st.desde && (x.q.hasta || null) === st.hasta) return;
+      st.page = x.page; st.M = p; st.desde = x.q.desde || null; st.hasta = x.q.hasta || null; load();
+    });
+    window.addEventListener('resize', () => charts.forEach(c => safe(() => c.resize())));
+    // Imprimir (botón, Ctrl+P o menú): una sola hoja 16:9 con la solapa actual; "Generar reporte" arma su propio stage antes de imprimir
+    window.addEventListener('beforeprint', () => { if (typeof Reporte === 'undefined' || Reporte.imprimiendo()) return; safe(() => Reporte.armarActual(repOpts())); });
+    window.addEventListener('afterprint', () => { if (typeof Reporte !== 'undefined') Reporte.limpiar(); });
+  }
+  return { start, st, go };
+})();
+
+</script>
+<script>
+/* Comisiones Brutas (período comisionado = mes anterior al reporte). */
+Pages.comisiones = { id: 'comisiones', title: 'Comisiones Brutas', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, TOP = 8;
+  const grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1.3fr) minmax(0,1fr)' }), box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const top = d.productores.slice(0, TOP), names = top.map(p => p.productor);
+  // 1) apiladas por productor
+  const b1 = box('span-8', 'Comisiones brutas totales', 340);
+  const right = h('div', { class: 'span-4 grid', style: '--rows:auto minmax(0,1fr)' });
+  right.appendChild(h('div', { class: 'card span-12 kpi' }, [h('h3', null, 'Período comisionado'), h('div', { class: 'v', style: 'font-size:26px' }, F.mes(d.periodo)), h('div', { class: 's' }, 'Comisiones del mes anterior al período de reporte')]));
+  right.appendChild(h('div', { class: 'card span-6 kpi' }, [h('h3', null, 'Comisiones brutas totales'), h('div', { class: 'v' }, F.cur(d.total))]));
+  const b2 = box('span-6', 'Distribución por banco', 230); right.appendChild(b2.card);
+  grid.appendChild(b1.card); grid.appendChild(right);
+  const b3 = box('span-6', 'Comisiones brutas Alfa'), b4 = box('span-6', 'Comisiones brutas Beta'); grid.appendChild(b3.card); grid.appendChild(b4.card);
+  el.appendChild(grid);
+  ctx.chart(b1.c, { legend: { top: 0, left: 8, data: ['Alfa', 'Beta'] }, grid: { left: 8, right: 8, top: 34, bottom: 8, containLabel: true }, tooltip: Ch.tip(),
+    xAxis: Ch.cat(names, b1.c), yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } },
+    series: [{ name: 'Alfa', type: 'bar', stack: 's', itemStyle: { color: C.alfa, borderColor: '#fff', borderWidth: 1 }, data: top.map(p => p.ALFA) }, { name: 'Beta', type: 'bar', stack: 's', itemStyle: { color: C.beta, borderColor: '#fff', borderWidth: 1 }, data: top.map(p => p.BETA) },
+      { name: '_total', type: 'line', data: top.map(p => p.total), symbol: 'circle', symbolSize: 4, itemStyle: { opacity: 0 }, lineStyle: { opacity: 0 }, silent: true, tooltip: { show: false }, z: 5, label: { show: true, position: 'top', color: Ch.C.lbl, formatter: p => Ch.lbl(p.value) } }] });
+  ctx.chart(b2.c, { legend: { bottom: 0, left: 'center', orient: 'vertical', itemGap: 4, textStyle: { fontSize: 12 }, data: ['Alfa', 'Beta'],
+      formatter: n => n + ': ' + Ch.lbl(n === 'Alfa' ? d.ALFA : d.BETA) + ' (' + F.num(n === 'Alfa' ? d.pctAlfa : d.pctBeta, 1) + ' %)' },
+    tooltip: { trigger: 'item', formatter: p => p.marker + Ch.esc(p.name) + ': <b>' + F.money(p.value) + '</b> (' + F.num(p.percent, 1) + ' %)' },
+    series: [{ type: 'pie', radius: ['42%', '66%'], center: ['50%', '36%'], label: { show: false }, labelLine: { show: false },
+      data: [{ name: 'Alfa', value: d.ALFA }, { name: 'Beta', value: d.BETA }] }] });
+  const rank = (c, list, key, color) => ctx.chart(c, { grid: { left: 8, right: 8, top: 26, bottom: 8, containLabel: true }, tooltip: Ch.tip(), xAxis: Ch.cat(list.map(p => p.productor), c), yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } },
+    series: [{ name: key === 'ALFA' ? 'Alfa' : 'Beta', type: 'bar', itemStyle: { color: color }, data: list.map(p => p[key]), label: { show: true, position: 'top', color: Ch.C.lbl, formatter: p => Ch.lbl(p.value) } }] });
+  rank(b3.c, d.rankAlfa.slice(0, TOP), 'ALFA', C.alfa); rank(b4.c, d.rankBeta.slice(0, TOP), 'BETA', C.beta);
+} };
+
+</script>
+<script>
+/* Comparación interanual de comisiones brutas (período comisionado, filtro de fechas). */
+Pages.comparacion = { id: 'comparacion', title: 'Comparación Comisiones Brutas', rango: 'com', rangoLabel: 'PERIODO COMISIONADO (Seleccionar el primer día del mes para incluirlo en la comparación)', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1fr) minmax(0,1fr)' }), n = d.meses.length;
+  const box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const k1 = h('div', { class: 'card kpi span-6' }, [h('h3', null, 'Comisiones brutas totales período año anterior'), h('div', { class: 'v' }, F.cur(d.kpiAnterior))]);
+  const vp = d.kpiAnterior ? (d.kpiActual / d.kpiAnterior - 1) * 100 : null;
+  const k2 = h('div', { class: 'card kpi span-6' }, [h('h3', null, 'Comisiones brutas totales período actual'), h('div', { class: 'v' }, F.cur(d.kpiActual)), h('div', { class: 's ' + (vp < 0 ? 'neg' : 'pos') }, F.ok(vp) ? (vp >= 0 ? '+' : '') + F.num(vp, 1) + ' % vs año anterior' : '')]);
+  const b1 = box('span-6', 'Comparación interanual de comisiones brutas totales', 300), b2 = box('span-6', 'Comparación interanual de comisiones brutas Alfa'), b3 = box('span-6', 'Comparación interanual de comisiones brutas Beta');
+  grid.appendChild(b1.card); grid.appendChild(h('div', { class: 'span-6 grid', style: '--rows:auto minmax(0,1fr)' }, [h('div', { class: 'span-12 note' }, 'Ventana: ' + F.mes(d.desde) + ' a ' + F.mes(d.hasta) + ' (' + n + ' meses) contra los mismos meses del año anterior.'), k1, k2]));
+  grid.appendChild(b2.card); grid.appendChild(b3.card); el.appendChild(grid);
+  const names = d.meses.map(m => F.mes(m.mes));
+  const mk = (c, key, color) => {
+    const labels = c.clientWidth / Math.max(n, 1) > 78;
+    return ctx.chart(c, { legend: { top: 0, left: 8, data: ['Período año anterior', 'Período actual'] }, grid: { left: 8, right: 8, top: 34, bottom: 8, containLabel: true }, tooltip: Ch.tip(),
+      xAxis: Ch.cat(names, c), yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } },
+      series: [{ name: 'Período año anterior', type: 'bar', itemStyle: { color: C.prev }, data: d.meses.map(m => m.anterior[key]), label: { show: labels, position: 'top', color: Ch.C.lbl, fontSize: 10, formatter: p => F.cur(p.value) } },
+               { name: 'Período actual', type: 'bar', itemStyle: { color: color }, data: d.meses.map(m => m.actual[key]), label: { show: labels, position: 'top', color: Ch.C.lbl, fontSize: 10, formatter: p => F.cur(p.value) } }] });
+  };
+  mk(b1.c, 'total', C.total); mk(b2.c, 'ALFA', C.alfa); mk(b3.c, 'BETA', C.beta);
+} };
+
+</script>
+<script>
+/* Productores: tabla con orden y búsqueda + rankings de AUM y de Ganancia Empresa (período comisionado, filtro de fechas). */
+Pages.productores = { id: 'productores', title: 'Productores', rango: 'com', rangoLabel: 'PERIODO COMISIONADO (Seleccionar el primer día del mes para incluirlo en la comparación)', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1fr)' });
+  const COLS = [['productor', 'Productor', 0], ['comiBrutaProductor', 'Comi Bruta Productor', 1], ['comiBrutaMesa', 'Comi Bruta Mesa', 1], ['ganancia', 'Ganancia Empresa', 1], ['aumUltimoMes', 'AUM último mes', 1], ['roaAcumEmp', 'ROA Acumulado Empresa', 2]];
+  let sort = { k: 'comiBrutaProductor', dir: -1 }, q = '';
+  const fmt = (v, t) => t === 2 ? F.pct(v, 3) : F.money(v);
+  const tbody = h('tbody'), tfoot = h('tfoot'), thead = h('thead'), cnt = h('div', { class: 'note' });
+  function draw() {
+    const rows = d.filas.filter(f => f.productor.toLowerCase().indexOf(q.toLowerCase()) >= 0).sort((a, b) => sort.k === 'productor' ? sort.dir * a.productor.localeCompare(b.productor) : sort.dir * ((a[sort.k] || 0) - (b[sort.k] || 0)));
+    tbody.textContent = '';
+    rows.forEach(f => tbody.appendChild(h('tr', null, COLS.map(c => h('td', { class: c[2] || c[0] !== 'productor' ? 'r' : '' }, c[0] === 'productor' ? f.productor : fmt(f[c[0]], c[2]))))));
+    tfoot.textContent = '';
+    if (rows.length) tfoot.appendChild(h('tr', null, COLS.map((c, i) => h('td', { class: i ? 'r' : '' }, i === 0 ? 'Total (' + rows.length + ')' : c[2] === 2 ? '' : F.money(rows.reduce((s, f) => s + (f[c[0]] || 0), 0))))));
+    thead.textContent = '';
+    thead.appendChild(h('tr', null, COLS.map(c => h('th', { class: c[0] === 'productor' ? '' : 'r', style: 'cursor:pointer', title: 'Ordenar', onclick: () => { sort = { k: c[0], dir: sort.k === c[0] ? -sort.dir : (c[0] === 'productor' ? 1 : -1) }; draw(); } }, c[1] + (sort.k === c[0] ? (sort.dir < 0 ? ' ▼' : ' ▲') : '')))));
+    cnt.textContent = rows.length + ' de ' + d.filas.length + ' productores';
+  }
+  const search = h('input', { type: 'search', class: 'inp', placeholder: 'Buscar productor…', 'aria-label': 'Buscar productor', oninput: e => { q = e.target.value; draw(); } });
+  grid.appendChild(h('div', { class: 'card span-7' }, [h('h3', null, 'Detalle de productores'), h('div', { style: 'display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap' }, [search, cnt]),
+    h('div', { class: 'scroll', style: 'max-height:640px' }, h('table', { class: 'tb', style: 'min-width:560px' }, [thead, tbody, tfoot]))]));
+  const b1 = h('div', { class: 'chart', style: 'height:300px' }), b2 = h('div', { class: 'chart', style: 'height:320px' });
+  grid.appendChild(h('div', { class: 'span-5 grid', style: '--rows:minmax(0,1fr) minmax(0,1fr)' }, [h('div', { class: 'card span-12' }, [h('h3', null, 'Ranking de productores por AUM (' + F.mes(d.periodoReporte) + ')'), b1]),
+    h('div', { class: 'card span-12' }, [h('h3', null, 'Ranking de productores por Ganancia Empresa'), b2])]));
+  el.appendChild(h('div', { class: 'note', style: 'text-align:center;margin-bottom:8px' }, 'Ventana: ' + F.mes(d.desde) + ' a ' + F.mes(d.hasta) + ' · AUM del mes de reporte ' + F.mes(d.periodoReporte)));
+  el.appendChild(grid); draw();
+  const ra = d.rankingAum, rg = d.rankingGanancia;
+  ctx.chart(b1, { grid: { left: 8, right: 8, top: 22, bottom: 40, containLabel: true }, tooltip: Ch.tip(), xAxis: Ch.cat(ra.map(p => p.productor), b1, { axisLabel: { interval: 0, rotate: 60, color: Ch.C.lbl, fontSize: 10 } }),
+    yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } }, dataZoom: Ch.zoom(ra.length, 16, b1, true),
+    series: [{ name: 'AUM', type: 'bar', itemStyle: { color: C.total }, data: ra.map(p => p.aum), label: { show: true, position: 'top', color: Ch.C.lbl, fontSize: 10, formatter: p => F.compact(p.value, 0) } }] });
+  ctx.chart(b2, { legend: { top: 0, left: 8, data: ['Ganancia Empresa', 'Cantidad de operaciones'] }, grid: { left: 8, right: 8, top: 34, bottom: 40, containLabel: true },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => '<b>' + Ch.esc(ps[0].axisValueLabel) + '</b><br>' + ps.map(p => p.marker + Ch.esc(p.seriesName) + ': <b>' + (p.seriesIndex === 0 ? F.money(p.value) : F.num(p.value)) + '</b>').join('<br>') },
+    xAxis: Ch.cat(rg.map(p => p.productor), b2, { axisLabel: { interval: 0, rotate: 60, color: Ch.C.lbl, fontSize: 10 } }), yAxis: [{ type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } }, { type: 'value', splitLine: { show: false }, axisLabel: { formatter: v => F.compact(v, 0), color: C.acc } }],
+    dataZoom: Ch.zoom(rg.length, 16, b2, true),
+    series: [{ name: 'Ganancia Empresa', type: 'bar', itemStyle: { color: C.total }, data: rg.map(p => p.ganancia) }, { name: 'Cantidad de operaciones', type: 'line', yAxisIndex: 1, itemStyle: { color: C.acc }, lineStyle: { color: C.acc }, data: rg.map(p => p.ops) }] });
+} };
+
+</script>
+<script>
+/* Cuentas (período de reporte). Evolución, KPIs, top 10 por productor y cuentas nuevas del mes. */
+Pages.cuentas = { id: 'cuentas', title: 'Cuentas', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1fr) minmax(0,1fr)' });
+  const box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const b1 = box('span-8', 'Evolución de cuentas por mes', 340), b2 = box('span-12', 'Top 10 cuentas con AUM', 300);
+  const kpi = (t, v, s) => h('div', { class: 'card kpi span-6' }, [h('h3', null, t), h('div', { class: 'v' }, F.num(v)), s ? h('div', { class: 's' }, s) : null]);
+  const right = h('div', { class: 'span-4 grid', style: '--rows:auto minmax(0,1fr)' }, [
+    kpi('Cuentas con AUM', d.cuentasConAum, 'Alfa ' + F.num(d.cuentasAlfa) + ' · Beta ' + F.num(d.cuentasBeta)),
+    kpi('Cant. cuentas', d.cantCuentas, 'Altas del mes: ' + F.num(d.nuevasMes))]);
+  const nueva = h('div', { class: 'card span-12' }, [h('h3', null, 'Cuentas nuevas — ' + F.mes(d.periodoReporte)), h('div', { class: 'note', 'data-r': 'nuevas' }, 'Cargando detalle…')]);
+  grid.appendChild(b1.card); grid.appendChild(right); right.appendChild(h('div', { class: 'card span-12' }, [h('h3', null, 'Top 10 cuentas con AUM'), h('div', { class: 'chart', style: 'height:260px', 'data-r': 'top' })]));
+  grid.appendChild(nueva); el.appendChild(grid);
+  const topEl = right.querySelector('[data-r=top]');
+  const ev = d.evolucion, names = ev.map(m => F.mesCorto(m.mes));
+  const line = (name, key, color, w) => ({ name, type: 'line', data: ev.map(m => m[key]), symbol: 'circle', symbolSize: 4, itemStyle: { color }, lineStyle: { color, width: w || 2 } });
+  ctx.chart(b1.c, { legend: { top: 0, left: 8, data: ['Cuentas activas Alfa', 'Cuentas activas Beta', 'Cuentas nuevas'] }, grid: { left: 8, right: 14, top: 34, bottom: 8, containLabel: true }, tooltip: Ch.tip(F.num),
+    xAxis: { type: 'category', data: names, axisLabel: { color: Ch.C.lbl, fontSize: 11 } }, yAxis: { type: 'value', axisLabel: { formatter: v => F.num(v) } },
+    series: [line('Cuentas activas Alfa', 'ALFA', C.alfa), line('Cuentas activas Beta', 'BETA', C.beta), line('Cuentas nuevas', 'nuevas', C.acc, 1.5)] });
+  const t = d.top10;
+  ctx.chart(topEl, { grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true }, tooltip: Ch.tip(F.num), xAxis: Ch.cat(t.map(x => x.productor), topEl), yAxis: { type: 'value' },
+    series: [{ name: 'Cuentas con AUM', type: 'bar', itemStyle: { color: C.total }, data: t.map(x => x.cuentas), label: { show: true, position: 'top', color: Ch.C.lbl, formatter: p => F.num(p.value) } }] });
+  // cuentas nuevas: detalle por productor (nombres de cliente: mismo nivel de acceso que el tablero)
+  const slot = nueva.querySelector('[data-r=nuevas]');
+  const dot = b => h('span', { class: 'dot', style: 'background:' + (b === 'ALFA' ? C.alfa : b === 'BETA' ? C.beta : '#8f8f8f') });
+  const bn = b => b === 'ALFA' ? 'Alfa' : b === 'BETA' ? 'Beta' : (b || '—');
+  const fd = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; };
+  const am = v => v == null ? '—' : F.cur(v);
+  const tabla = (grupos, conNombre) => {
+    const rows = []; let totA = 0, totC = 0;
+    grupos.forEach(g => {
+      const sub = conNombre ? g.items.reduce((x, n) => x + (n.aum || 0), 0) : null; totC += g.cuentas; totA += sub || 0;
+      rows.push(h('tr', { class: 'grp' }, [h('td', null, g.productor), h('td', null, ''), h('td', null, ''), h('td', null, ''), h('td', { class: 'r' }, conNombre ? am(sub) : ''), h('td', { class: 'r' }, F.num(g.cuentas))]));
+      if (conNombre) g.items.forEach(n => rows.push(h('tr', { class: 'sub' }, [h('td', null, ''), h('td', null, n.nombre), h('td', null, [dot(n.banco), bn(n.banco)]), h('td', null, fd(n.fecha)), h('td', { class: 'r' }, am(n.aum)), h('td', { class: 'r' }, '1')])));
+    });
+    return h('div', { class: 'scroll' }, h('table', { class: 'tb nuevas' }, [h('thead', null, h('tr', null, [h('th', null, 'Productor'), h('th', null, 'Cliente'), h('th', null, 'Banco'), h('th', null, 'Fecha de alta'), h('th', { class: 'r' }, 'AUM'), h('th', { class: 'r' }, 'Cuentas')])),
+      h('tbody', null, rows), h('tfoot', null, h('tr', null, [h('td', null, 'Total'), h('td', null, ''), h('td', null, ''), h('td', null, ''), h('td', { class: 'r' }, conNombre ? am(totA) : ''), h('td', { class: 'r' }, F.num(totC))]))]));
+  };
+  const resumen = () => { slot.replaceWith(tabla(d.nuevasPorProductor.map(g => ({ productor: g.productor, cuentas: g.cuentas })), false)); };
+  ctx.api.nuevasCuentas(d.periodoReporte).then(list => {
+    if (!slot.isConnected) return;
+    const m = {}; list.forEach(x => { (m[x.productor] = m[x.productor] || { productor: x.productor, items: [] }).items.push(x); });
+    const g = Object.keys(m).map(k => ({ productor: k, items: m[k].items, cuentas: m[k].items.length })).sort((a, b) => b.cuentas - a.cuentas || (a.productor < b.productor ? -1 : 1));
+    if (!g.length) { slot.textContent = 'Sin cuentas nuevas en el período.'; return; }
+    slot.replaceWith(tabla(g, true));
+  }).catch(() => { if (slot.isConnected) resumen(); });
+} };
+
+</script>
+<script>
+/* AUM (período de reporte): evolución, total, distribución por banco y treemap por productor. */
+Pages.aum = { id: 'aum', title: 'AUM', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1.2fr) minmax(0,1fr)' });
+  const box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const b1 = box('span-8', 'Evolución de AUM por mes', 340), b2 = box('span-12', 'Distribución por banco', 230), b3 = box('span-12', 'AUM por productor', 420);
+  const right = h('div', { class: 'span-4 grid', style: '--rows:auto minmax(0,1fr)' }, [
+    h('div', { class: 'card span-12 kpi' }, [h('h3', null, 'AUM totales'), h('div', { class: 'v', style: 'font-size:clamp(20px,1.9vw,28px)' }, F.cur(d.total)), h('div', { class: 's' }, F.mes(d.periodoReporte))]), b2.card]);
+  grid.appendChild(b1.card); grid.appendChild(right); grid.appendChild(b3.card); el.appendChild(grid);
+  const ev = d.evolucion, names = ev.map(m => F.mesCorto(m.mes));
+  const line = (name, key, color, w) => ({ name, type: 'line', data: ev.map(m => m[key]), symbol: 'circle', symbolSize: 4, itemStyle: { color }, lineStyle: { color, width: w || 2 } });
+  ctx.chart(b1.c, { legend: { top: 0, left: 8, data: ['AUM Alfa', 'AUM Beta', 'AUM totales'] }, grid: { left: 8, right: 14, top: 34, bottom: 8, containLabel: true }, tooltip: Ch.tip(),
+    xAxis: { type: 'category', data: names, axisLabel: { color: Ch.C.lbl, fontSize: 11 } }, yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } },
+    series: [line('AUM Alfa', 'ALFA', C.alfa), line('AUM Beta', 'BETA', C.beta), line('AUM totales', 'total', C.total, 2.5)] });
+  ctx.chart(b2.c, { legend: { bottom: 0, left: 'center', orient: 'vertical', itemGap: 4, textStyle: { fontSize: 12 }, data: ['Alfa', 'Beta'],
+      formatter: n => n + ': ' + Ch.lbl(n === 'Alfa' ? d.ALFA : d.BETA) + ' (' + F.num(n === 'Alfa' ? d.pctAlfa : d.pctBeta, 1) + ' %)' },
+    tooltip: { trigger: 'item', formatter: p => p.marker + Ch.esc(p.name) + ': <b>' + F.money(p.value) + '</b> (' + F.num(p.percent, 1) + ' %)' },
+    series: [{ type: 'pie', radius: ['42%', '66%'], center: ['50%', '36%'], label: { show: false }, labelLine: { show: false },
+      data: [{ name: 'Alfa', value: d.ALFA, itemStyle: { color: C.alfa } }, { name: 'Beta', value: d.BETA, itemStyle: { color: C.beta } }] }] });
+  ctx.chart(b3.c, { tooltip: { formatter: p => '<b>' + Ch.esc(p.name) + '</b><br>' + F.money(p.value) + (d.total ? ' (' + F.num(p.value / d.total * 100, 1) + ' %)' : '') },
+    series: [{ type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false }, width: '100%', height: '100%', top: 0, left: 0, right: 0, bottom: 0,
+      label: { show: true, formatter: p => p.name + '\n' + Ch.lbl(p.value), color: '#fff', fontSize: 12 }, upperLabel: { show: false }, itemStyle: { borderColor: '#ffffff', borderWidth: 2, gapWidth: 2 },
+      data: d.porProductor.map((p, i) => ({ name: p.productor, value: p.aum, itemStyle: { color: Ch.pal(i) } })) }] });
+} };
+
+</script>
+<script>
+/* ROA por mes (período comisionado, filtro de fechas). */
+Pages.roa = { id: 'roa', title: 'ROA', rango: 'com', rangoLabel: 'PERIODO COMISIONADO (Seleccionar el primer día del mes para incluirlo en la comparación)', render(ctx) {
+  const d = ctx.data, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:auto minmax(0,1fr)' }), n = d.meses.length;
+  const k = (t, v) => h('div', { class: 'card kpi span-4' }, [h('h3', null, t), h('div', { class: 'v' }, F.pct(v, 3))]);
+  grid.appendChild(k('ROA comi bruta acumulado', d.acumBruta)); grid.appendChild(k('ROA ingreso neto Empresa acumulado', d.acumNeto));
+  grid.appendChild(h('div', { class: 'card kpi span-4' }, [h('h3', null, 'Período comisionado'), h('div', { class: 'v', style: 'font-size:22px' }, F.mes(d.desde) + ' – ' + F.mes(d.hasta)), h('div', { class: 's' }, n + ' meses')]));
+  const c = h('div', { class: 'chart', style: 'height:360px' }); grid.appendChild(h('div', { class: 'card span-12' }, [h('h3', null, 'ROA por mes'), c])); el.appendChild(grid);
+  const labels = c.clientWidth / Math.max(n, 1) > 70, lb = { show: labels, position: 'top', color: Ch.C.lbl, fontSize: 10, formatter: p => F.num(p.value, 3) + ' %' };
+  ctx.chart(c, { legend: { top: 0, left: 8, data: ['ROA comi bruta', 'ROA ingreso neto Empresa'] }, grid: { left: 8, right: 8, top: 34, bottom: 8, containLabel: true },
+    tooltip: Ch.tip(v => F.num(v, 3) + ' %'), xAxis: Ch.cat(d.meses.map(m => F.mes(m.mes)), c), yAxis: { type: 'value', axisLabel: { formatter: v => F.num(v, 2) + ' %' } },
+    series: [{ name: 'ROA comi bruta', type: 'bar', itemStyle: { color: Ch.C.total }, data: d.meses.map(m => m.roaBruta), label: lb }, { name: 'ROA ingreso neto Empresa', type: 'bar', itemStyle: { color: Ch.C.acc }, data: d.meses.map(m => m.roaNeto), label: lb }] });
+} };
+
+</script>
+<script>
+/* Comparación interanual de ROA (período comisionado, filtro de fechas). */
+Pages.comparacionRoa = { id: 'comparacionRoa', title: 'Comparación ROA', rango: 'com', rangoLabel: 'PERIODO COMISIONADO (Seleccionar el primer día del mes para incluirlo en la comparación)', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr)' }), n = d.meses.length;
+  const box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const r1 = box('span-4', 'ROA comi bruta acumulado', 150), r2 = box('span-4', 'ROA ingreso neto Empresa acumulado', 150);
+  const info = h('div', { class: 'card kpi span-4' }, [h('h3', null, 'Período comisionado'), h('div', { class: 'v', style: 'font-size:22px' }, F.mes(d.desde) + ' – ' + F.mes(d.hasta)), h('div', { class: 's' }, n + ' meses vs. mismos meses del año anterior')]);
+  const b1 = box('span-12', 'Comparación interanual de ROA comi bruta por mes'), b2 = box('span-12', 'Comparación interanual de ROA ingreso neto Empresa por mes');
+  [r1.card, r2.card, info, b1.card, b2.card].forEach(x => grid.appendChild(x)); el.appendChild(grid);
+  const ratio = (c, ratioVal, acA, acP) => ctx.chart(c, { grid: { left: 8, right: 60, top: 6, bottom: 6, containLabel: true }, tooltip: { trigger: 'item', formatter: p => Ch.esc(p.name) + ': <b>' + F.num(p.data.acum, 3) + ' %</b>' },
+    xAxis: { type: 'value', min: 0, max: v => Math.max(100, v.max), show: false }, yAxis: { type: 'category', inverse: true, data: ['Período año anterior', 'Período actual'], axisLabel: { color: Ch.C.lbl } },
+    series: [{ type: 'bar', barWidth: 22, label: { show: true, position: 'right', color: Ch.C.lbl, formatter: p => F.num(p.value, 1) + ' %' },
+      data: [{ value: acP > 0 ? 100 : null, acum: acP, itemStyle: { color: C.prev } }, { value: ratioVal, acum: acA, itemStyle: { color: C.total } }] }] });
+  ratio(r1.c, d.ratioBruta, d.acumActualBruta, d.acumAnteriorBruta); ratio(r2.c, d.ratioNeto, d.acumActualNeto, d.acumAnteriorNeto);
+  const names = d.meses.map(m => F.mes(m.mes)), labels = b1.c.clientWidth / Math.max(n, 1) > 78;
+  const mk = (c, kA, kP) => ctx.chart(c, { legend: { top: 0, left: 8, data: ['Período año anterior', 'Período actual'] }, grid: { left: 8, right: 8, top: 34, bottom: 8, containLabel: true },
+    tooltip: Ch.tip(v => F.num(v, 3) + ' %'), xAxis: Ch.cat(names, c), yAxis: { type: 'value', axisLabel: { formatter: v => F.num(v, 2) + ' %' } },
+    series: [{ name: 'Período año anterior', type: 'bar', itemStyle: { color: C.prev }, data: d.meses.map(m => m[kP]), label: { show: labels, position: 'top', color: Ch.C.lbl, fontSize: 10, formatter: p => F.num(p.value, 3) + ' %' } },
+             { name: 'Período actual', type: 'bar', itemStyle: { color: C.total }, data: d.meses.map(m => m[kA]), label: { show: labels, position: 'top', color: Ch.C.lbl, fontSize: 10, formatter: p => F.num(p.value, 3) + ' %' } }] });
+  mk(b1.c, 'actualBruta', 'anteriorBruta'); mk(b2.c, 'actualNeto', 'anteriorNeto');
+} };
+
+</script>
+<script>
+/* Activos (período de reporte): total de cartera, distribución, cash/T-bills, familias de fondos. */
+Pages.activos = { id: 'activos', title: 'Activos', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,.7fr) minmax(0,1fr)' });
+  const box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const th = (t, r) => h('th', { class: r ? 'r' : '' }, t);
+  const tr = (cells, tf) => h('tr', null, cells.map((c, i) => h('td', { class: i ? 'r' : '' }, c)));
+  const tabla = h('div', { class: 'card span-7' }, [h('h3', null, 'Total de cartera'), h('div', { class: 'scroll' }, h('table', { class: 'tb' }, [
+    h('thead', null, h('tr', null, [th('Tipo'), th('% del AUM total', 1), th('Total AUM activo', 1), th('AUM activo mes anterior', 1), th('Variación %', 1), th('AUM promedio por activo', 1)])),
+    h('tbody', null, d.filas.map(f => tr([f.tipo, F.pct(f.pctAum), F.money(f.total), F.money(f.mesAnterior), F.pct(f.variacionPct), F.money(f.promedioPorActivo)]))),
+    h('tfoot', null, tr(['Total', '100,00 %', F.money(d.total), F.money(d.totalMesAnterior), F.pct(d.variacionPct), F.money(d.promedioPorActivoTotal)]))]))]);
+  const b2 = box('span-12', 'Distribución por cartera', 330), b4 = box('span-12', 'Familia fondos', 340), b5 = box('span-12', 'Familias de fondos (% del total de Mfunds Open-end)', 380);
+  const kp = (t, v) => h('div', { class: 'card kpi' }, [h('h3', null, t), h('div', { class: 'v', style: 'font-size:clamp(18px,1.8vw,28px)' }, F.cur(v))]);
+  b2.card.className = 'card span-5'; grid.appendChild(tabla); grid.appendChild(b2.card);
+  grid.appendChild(h('div', { class: 'span-2 grid', style: '--rows:minmax(0,1fr) minmax(0,1fr)' }, [kp('Cash', d.cash), kp('AUM T-Bills', d.tbills)].map(x => { x.className = 'card kpi span-12'; return x; })));
+  b5.card.className = 'card span-5'; b4.card.className = 'card span-5'; grid.appendChild(b5.card); grid.appendChild(b4.card); el.appendChild(grid);
+  const pos = d.filas.filter(f => f.total > 0);
+  ctx.chart(b2.c, { legend: { bottom: 0, left: 'center', orient: 'vertical', itemGap: 3, textStyle: { fontSize: 11 }, formatter: n => { const f = pos.filter(x => x.tipo === n)[0]; return n + ': ' + (f ? Ch.lbl(f.total) + ' (' + F.num(f.pctAum, 1) + ' %)' : ''); } },
+    tooltip: { trigger: 'item', formatter: p => p.marker + Ch.esc(p.name) + ': <b>' + F.money(p.value) + '</b> (' + F.num(p.percent, 1) + ' %)' },
+    series: [{ type: 'pie', radius: ['38%', '60%'], center: ['50%', '30%'], label: { show: false }, labelLine: { show: false },
+      data: pos.map((f, i) => ({ name: f.tipo, value: f.total, itemStyle: { color: Ch.pal(i) } })) }] });
+  const fam = d.familias, tp = fam.slice(0, 10);
+  ctx.chart(b5.c, { tooltip: { formatter: p => '<b>' + Ch.esc(p.name) + '</b><br>' + F.money(p.value) + (F.ok(p.data.pct) ? ' (' + F.num(p.data.pct, 1) + ' % de Mfunds)' : '') },
+    series: [{ type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false }, width: '100%', height: '100%', top: 0, left: 0, right: 0, bottom: 0,
+      label: { show: true, formatter: p => p.name + '\n' + (F.ok(p.data.pct) ? F.num(p.data.pct, 1) + ' %' : ''), color: '#fff', fontSize: 12 }, upperLabel: { show: false }, itemStyle: { borderColor: '#ffffff', borderWidth: 2, gapWidth: 2 },
+      data: fam.filter(f => f.valor > 0).map((f, i) => ({ name: f.familia, value: f.valor, pct: f.pct, itemStyle: { color: Ch.pal(i) } })) }] });
+  ctx.chart(b4.c, { grid: { left: 8, right: 8, top: 26, bottom: 8, containLabel: true }, tooltip: Ch.tip(), xAxis: Ch.cat(tp.map(f => f.familia), b4.c), yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } },
+    series: [{ name: 'Valor', type: 'bar', itemStyle: { color: C.total }, data: tp.map(f => f.valor), label: { show: true, position: 'top', color: Ch.C.lbl, formatter: p => Ch.lbl(p.value) } }] });
+} };
+
+</script>
+<script>
+/* Resultado mensual: gastos del mes de reporte, ingresos (facturación del mes comisionado), resultado y evolución. */
+Pages.resultado = { id: 'resultado', title: 'Resultado Mensual', rango: 'ytd', rangoLabel: 'FILTRO ÚLTIMOS RESULTADOS (Seleccionar el primer día del mes para incluirlo en la comparación)', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1fr)' });
+  const box = (cls, title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + (hgt || 320) + 'px' }); return { c, card: h('div', { class: 'card ' + cls }, [h('h3', null, title), c]) }; };
+  const kpi = (t, sub, v, cls) => h('div', { class: 'card kpi span-4' }, [h('h3', null, t), sub ? h('div', { class: 's' }, sub) : null, h('div', { class: 'v ' + (cls || '') }, F.cur(v))]);
+  el.appendChild(h('div', { class: 'note', style: 'text-align:center;margin:-6px 0 10px' }, 'Gastos de ' + F.mes(d.periodoReporte) + ' · facturación de ' + F.mes(d.periodoComisionado)));
+  // tabla de gastos agrupada por tipo (plegable)
+  const rows = [];
+  d.gastos.forEach(g => {
+    const hijos = g.items.map(i => h('tr', null, [h('td', null, ''), h('td', null, i.concepto), h('td', { class: 'note' }, i.categoria), h('td', { class: 'r' }, F.num(i.valor, 2))]));
+    const cab = h('tr', { style: 'cursor:pointer;font-weight:600' }, [h('td', null, '▾ ' + g.tipo), h('td', null, ''), h('td', null, ''), h('td', { class: 'r' }, '')]);
+    cab.addEventListener('click', () => { const open = hijos[0] && hijos[0].style.display === 'none'; hijos.forEach(x => { x.style.display = open ? '' : 'none'; }); cab.firstChild.textContent = (open ? '▾ ' : '▸ ') + g.tipo; });
+    rows.push(cab); hijos.forEach(x => rows.push(x));
+    rows.push(h('tr', { style: 'font-weight:700' }, [h('td', null, ''), h('td', null, 'Total ' + g.tipo), h('td', null, ''), h('td', { class: 'r' }, F.num(g.total, 2))]));
+  });
+  const tabla = h('div', { class: 'card span-5' }, [h('h3', null, 'Gastos'), h('div', { class: 'scroll noscroll' }, h('table', { class: 'tb' }, [
+    h('thead', null, h('tr', null, [h('th', null, 'Tipo'), h('th', null, 'Concepto'), h('th', null, 'Categoría'), h('th', { class: 'r' }, 'Valor')])), h('tbody', null, rows),
+    h('tfoot', null, h('tr', null, [h('td', null, 'Total'), h('td', null, ''), h('td', null, ''), h('td', { class: 'r' }, F.num(d.egresos, 2))]))]))]);
+  // Sin scroll: la tabla se achica (tipografía y relleno) hasta entrar en su tarjeta
+  const sc = tabla.querySelector('.noscroll'), tb = sc.querySelector('table');
+  const ajustar = () => { if (!sc.clientHeight) return; for (let f = 12; f >= 7; f -= 0.5) { tb.style.fontSize = f + 'px'; tb.style.setProperty('--py', Math.max(1, Math.round(f / 4)) + 'px'); if (sc.scrollHeight <= sc.clientHeight + 1) break; } };
+  tabla.querySelectorAll('tr').forEach(r => { if (r.cells[0] && r.cells.length === 4 && r.firstChild.colSpan !== 4) r.addEventListener('click', () => requestAnimationFrame(ajustar)); });
+  requestAnimationFrame(() => requestAnimationFrame(ajustar));
+  if (window.ResizeObserver) new ResizeObserver(ajustar).observe(sc);
+  const b1 = box('span-12', 'Facturación neta', 250), b2 = box('span-12', 'Últimos resultados', 300);
+  b1.card.querySelector('h3').after(h('div', { class: 'note', style: 'text-align:center' }, 'Comisiones ' + F.mes(d.periodoComisionado)));
+  const right = h('div', { class: 'span-7 grid', style: '--rows:auto minmax(0,1fr) minmax(0,1fr)' }, [ 
+    kpi('Ingresos', '(Total facturación)', d.ingresos), kpi('Egresos', '(Total gastos)', d.egresos), kpi('Resultado mensual', '', d.resultado, d.resultado < 0 ? 'neg' : 'pos'), 
+    b1.card, kpi('Resultado acumulado', F.mes(d.desde) + ' – ' + F.mes(d.hasta), d.resultadoAcumulado, d.resultadoAcumulado < 0 ? 'neg' : 'pos'), b2.card]);
+  b1.card.className = 'card span-7'; right.children[4].className = 'card kpi span-5'; right.lastChild.className = 'card span-12';
+  grid.appendChild(tabla); grid.appendChild(right); el.appendChild(grid);
+  ctx.chart(b1.c, { legend: { bottom: 0, left: 'center', orient: 'vertical', itemGap: 4, data: ['Alfa', 'Beta'], formatter: n => n + ': ' + Ch.lbl(n === 'Alfa' ? d.facturacion.ALFA : d.facturacion.BETA) },
+    tooltip: { trigger: 'item', formatter: p => p.marker + Ch.esc(p.name) + ': <b>' + F.money(p.value) + '</b> (' + F.num(p.percent, 1) + ' %)' },
+    series: [{ type: 'pie', radius: ['42%', '66%'], center: ['50%', '38%'], label: { show: false }, labelLine: { show: false },
+      data: [{ name: 'Alfa', value: d.facturacion.ALFA, itemStyle: { color: C.alfa } }, { name: 'Beta', value: d.facturacion.BETA, itemStyle: { color: C.beta } }] }] });
+  const s = d.serie, nm = s.map(x => F.mes(x.mes));
+  ctx.chart(b2.c, { legend: { top: 0, left: 8, data: ['Resultado mensual', 'Resultado acumulado'] }, grid: { left: 8, right: 8, top: 34, bottom: 8, containLabel: true }, tooltip: Ch.tip(),
+    xAxis: Ch.cat(nm, b2.c), yAxis: [{ type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } }, { type: 'value', splitLine: { show: false }, axisLabel: { formatter: v => F.compact(v, 0) } }],
+    series: [{ name: 'Resultado mensual', type: 'line', data: s.map(x => x.resultado), itemStyle: { color: C.total }, lineStyle: { color: C.total }, label: { show: s.length <= 14, color: Ch.C.lbl, fontSize: 10, formatter: p => Ch.lbl(p.value, 0) } },
+             { name: 'Resultado acumulado', type: 'line', yAxisIndex: 1, data: s.map(x => x.acumulado), itemStyle: { color: C.plum }, lineStyle: { color: C.plum } }] });
+} };
+
+</script>
+<script>
+/* Detalle de resultados YTD (filtro de fechas): ingresos, gastos y resultados netos mensuales + KPIs. */
+Pages.detalle = { id: 'detalle', title: 'Detalle de resultados YTD', rango: 'ytd', rangoLabel: 'FILTRO ÚLTIMOS RESULTADOS (Seleccionar el primer día del mes para incluirlo en la comparación)', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el, grid = h('div', { class: 'grid fit', style: '--rows:minmax(0,1fr)' }), s = d.serie, n = s.length, nm = s.map(x => F.mes(x.mes));
+  const box = (title, hgt) => { const c = h('div', { class: 'chart', style: 'height:' + hgt + 'px' }); return { c, card: h('div', { class: 'card' }, [h('h3', null, title), c]) }; };
+  const a = box('Ingresos netos mensuales', 200), b = box('Gastos netos mensuales', 200), c = box('Resultados mensuales', 200);
+  const kpi = (t, txt, cls) => h('div', { class: 'card kpi' }, [h('h3', null, t), h('div', { class: 'v ' + (cls || '') }, txt)]);
+  const left = h('div', { class: 'span-6 grid', style: '--rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)' }, [a.card, b.card, c.card].map(x => { x.className = 'card span-12'; return x; }));
+  const kp = (t, txt, cls) => { const k = kpi(t, txt, cls); k.className = 'card kpi span-6'; return k; };
+  const right = h('div', { class: 'span-6 grid', style: '--rows:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)' }, [
+    h('div', { class: 'card span-12 note' }, 'Período: ' + F.mes(d.desde) + ' a ' + F.mes(d.hasta) + ' (' + n + ' meses con datos)'),
+    kp('Promedio mensual de AUM', F.cur(d.promAum)), kp('ROA ingreso neto Empresa acumulado', F.pct(d.roaNetoAcum, 2)),
+    kp('Promedio mensual de ingresos netos', F.cur(d.promIngresosNetos), 'pos'), kp('Promedio mensual de gastos netos', F.cur(d.promGastosNetos), 'neg'),
+    kp('Resultado acumulado', F.cur(d.resultadoAcumulado), d.resultadoAcumulado < 0 ? 'gold' : 'pos'), kp('Promedio mensual de resultado', F.cur(d.promResultado), d.promResultado < 0 ? 'neg' : '')]);
+  grid.appendChild(left); grid.appendChild(right); el.appendChild(grid);
+  const area = (box_, data, color) => ctx.chart(box_.c, { grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true }, tooltip: Ch.tip(), xAxis: Ch.cat(nm, box_.c), yAxis: { type: 'value', axisLabel: { formatter: v => F.compact(v, 0) } },
+    series: [{ name: 'Valor', type: 'line', data: data, areaStyle: { color: color, opacity: .12 }, itemStyle: { color: color }, lineStyle: { color: color, width: 2 }, symbol: 'circle', symbolSize: 5, label: { show: n <= 14 && !Ch.narrow(box_.c), color: Ch.C.lbl, fontSize: 10, formatter: p => Ch.lbl(p.value, 0) } }] });
+  area(a, s.map(x => x.ingresosNetos), C.pos); area(b, s.map(x => x.gastosNetos), C.neg); area(c, s.map(x => x.resultado), C.total);
+} };
+
+</script>
+<script>
+/* Auditoría de datos (control de calidad del Sheet). Visible con ?admin=1. */
+Pages.calidad = { id: 'calidad', title: 'Auditoría de datos', render(ctx) {
+  const q = ctx.data, wrap = h('div', { class: 'grid' });
+  wrap.appendChild(h('div', { class: 'card span-12 kpi' }, [h('h3', null, 'Resumen — período ' + q.periodoReporte),
+    h('div', { class: 'v ' + (q.ok ? 'pos' : 'gold') }, q.ok ? 'Sin hallazgos' : q.resumen.reduce((s, x) => s + x.cantidad, 0) + ' hallazgos'),
+    h('div', { class: 's' }, q.resumen.map(x => x.codigo + ' ' + x.cantidad).join(' · '))]));
+  q.detalle.forEach(d => {
+    const cols = d.filas.length ? Object.keys(d.filas[0]) : [];
+    wrap.appendChild(h('div', { class: 'card span-12' }, [h('h3', { class: 'sev-' + d.severidad }, '[' + d.severidad + '] ' + d.codigo + ' (' + d.cantidad + ') — ' + d.titulo),
+      h('div', { class: 'scroll' }, h('table', { class: 'tb' }, [h('thead', null, h('tr', null, cols.map(c => h('th', null, c)))),
+        h('tbody', null, d.filas.map(f => h('tr', null, cols.map(c => h('td', null, f[c] === undefined ? '' : String(f[c]))))))])),
+      d.cantidad > d.filas.length ? h('div', { class: 'note' }, 'Se muestran ' + d.filas.length + ' de ' + d.cantidad + '.') : null]));
+  });
+  ctx.el.appendChild(wrap);
+} };
+
+</script>
+<script>Gate.abrir(App.start);</script>
+</body></html>
