@@ -193,5 +193,123 @@ function vDetalle(cubo, prm) {
            roaNetoAcum: sumaNoNula(meses.map(m => roaNeto(cubo, H.addM(m, -1)))) };
 }
 
+// ---------- 11. Recomendaciones (período reporte): reglas deterministas sobre el cubo, umbrales en CFG.RECO ----------
+const MESES_TXT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** Formato es-ES para los textos de las recomendaciones (el frontend formatea el resto). */
+const fx = {
+  n: (v, d) => { const t = Math.abs(v).toFixed(d || 0).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (v < 0 ? '−' : '') + t.join(','); },
+  pct: (v, d) => fx.n(v, d === undefined ? 1 : d) + ' %',
+  eur: v => Math.abs(v) >= 1e6 ? fx.n(v / 1e6, 2) + ' M€' : Math.abs(v) >= 1e3 ? fx.n(v / 1e3, 1) + ' mil €' : fx.n(v, 0) + ' €',
+  mes: ym => MESES_TXT[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4)
+};
+const varPct = (a, b) => (b ? (a / b - 1) * 100 : null);
+const media = arr => { const v = arr.filter(x => x !== null && isFinite(x)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
+const semaforo = (v, verde, ambar, mayorEsMejor) => v === null ? 'gris' : mayorEsMejor === false ? (v <= verde ? 'verde' : v <= ambar ? 'ambar' : 'rojo') : (v >= verde ? 'verde' : v >= ambar ? 'ambar' : 'rojo');
+
+function vRecomendaciones(cubo, prm) {
+  const R = CFG.RECO, M = prm.periodoReporte, Mant = H.addM(M, -1), p = H.addM(M, -1), pAnt = H.addM(p, -1);
+  const ultimos = (hasta, n) => H.rango(H.addM(hasta, -(n - 1)), hasta);
+  const alertas = [], add = (nivel, area, titulo, detalle, accion) => alertas.push({ nivel: nivel, area: area, titulo: titulo, detalle: detalle, accion: accion });
+
+  // ---- datos base
+  const aumM = aumMes(cubo, M), aumAnt = aumMes(cubo, Mant), aumYoY = aumMes(cubo, H.addM(M, -12));
+  const comP = totalCom(cubo, p), comAnt = totalCom(cubo, pAnt);
+  const roaB = roaBruta(cubo, p), roaN = roaNeto(cubo, p);
+  const roaBMed = media(ultimos(pAnt, 12).map(m => roaBruta(cubo, m))), roaNMed = media(ultimos(pAnt, 12).map(m => roaNeto(cubo, m)));
+  const gasM = gastosTot(cubo, M), gasMed = media(ultimos(Mant, 6).filter(m => cubo.gastos[m]).map(m => gastosTot(cubo, m)));
+  const res = vResultado(cubo, { periodoReporte: M }), cmpRoa = vComparacionRoa(cubo, { periodoReporte: M });
+  const ingYtd = sumar(res.serie, x => factTotal(cubo, H.addM(x.mes, -1))), margen = ingYtd ? res.resultadoAcumulado / ingYtd * 100 : null;
+  const nuevasM = (cubo.nuevas[M] || {}).total || 0, nuevasMed = media(ultimos(Mant, 12).map(m => (cubo.nuevas[m] || {}).total || 0));
+  const w = ventanaCom(prm), mesesW = H.rango(w.desde, w.hasta);
+
+  // ---- 1. Concentración
+  const cta = cubo.ctaAum[M] || {}, ids = Object.keys(cta).sort((a, b) => cta[b] - cta[a]);
+  const totCta = ids.reduce((a, id) => a + cta[id], 0);
+  const top = ids.slice(0, R.TOP_CUENTAS).map(id => ({ id: id, productor: cubo.ctaProd[id] || CFG.BLANCO, aum: cta[id], pct: totCta ? cta[id] / totCta * 100 : null }));
+  const pctTop = totCta ? sumar(top, x => x.aum) / totCta * 100 : null, pctTop1 = top.length ? top[0].pct : null;
+  const ap = cubo.aumProd[M] || {}, prods = Object.keys(ap).filter(k => !esExcluido(k) && ap[k] > 0);
+  const totProd = prods.reduce((a, k) => a + ap[k], 0);
+  const prodTop = prods.sort((a, b) => ap[b] - ap[a])[0];
+  const pctProdTop = totProd && prodTop ? ap[prodTop] / totProd * 100 : null;
+  const concentracion = { cuentas: ids.length, totalAum: totCta, topN: R.TOP_CUENTAS, pctTop: pctTop, pctTop1: pctTop1, top: top,
+    productorTop: prodTop || null, pctProductorTop: pctProdTop, estado: semaforo(pctTop, R.CONC_TOP_AMBAR, R.CONC_TOP_ROJO, false) };
+
+  // ---- 2. Productores: rendimiento de su cartera = comisión 12 m de sus clientes ÷ AUM del productor en M
+  const agg = {};
+  mesesW.forEach(m => { const mm = cubo.prodCli[m] || {}; Object.keys(mm).forEach(k => { const a = mm[k], o = agg[k] || (agg[k] = { com: 0, ops: 0 }); o.com += a[0] + a[1]; o.ops += a[4]; }); });
+  const cand = Object.keys(agg).filter(k => !esExcluido(k) && k !== CFG.MESA && (ap[k] || 0) > 0 && totProd && ap[k] / totProd * 100 >= R.PROD_AUM_MIN_PCT)
+    .map(k => ({ productor: k, comision: agg[k].com, ops: agg[k].ops, aum: ap[k], rendimiento: agg[k].com / ap[k] * 100 }));
+  const mu = media(cand.map(x => x.rendimiento));
+  const sd = cand.length > 1 ? Math.sqrt(cand.reduce((a, x) => a + Math.pow(x.rendimiento - mu, 2), 0) / cand.length) : 0;
+  cand.forEach(x => { x.z = sd ? (x.rendimiento - mu) / sd : 0; x.grupo = x.z >= R.Z_PRODUCTOR ? 'arriba' : x.z <= -R.Z_PRODUCTOR ? 'abajo' : 'media'; });
+  cand.sort((a, b) => b.rendimiento - a.rendimiento);
+  const productores = { desde: w.desde, hasta: w.hasta, media: mu, desvio: sd, z: R.Z_PRODUCTOR, todos: cand,
+    arriba: cand.filter(x => x.grupo === 'arriba'), abajo: cand.filter(x => x.grupo === 'abajo'),
+    excluidos: Object.keys(agg).filter(k => !esExcluido(k) && cand.every(x => x.productor !== k)) };
+
+  // ---- 3. Oportunidades: cuentas grandes con poca operativa en la ventana de 12 meses
+  const roaAnual = sumaNoNula(mesesW.map(m => roaBruta(cubo, m)));   // ROA bruta acumulada 12 m de toda la cartera (% anual)
+  const ops12 = id => mesesW.reduce((a, m) => a + ((cubo.ctaOps[m] || {})[id] || 0), 0);
+  const opAll = ids.filter(id => cta[id] >= R.OPORT_AUM_MIN).map(id => ({ id: id, productor: cubo.ctaProd[id] || CFG.BLANCO, aum: cta[id], ops: ops12(id) }))
+    .filter(x => x.ops <= R.OPORT_MAX_OPS && !esExcluido(x.productor));
+  opAll.forEach(x => { x.potencial = x.aum * roaAnual / 100; });
+  const oportunidades = { aumMin: R.OPORT_AUM_MIN, maxOps: R.OPORT_MAX_OPS, roaAnual: roaAnual, cantidad: opAll.length,
+    aumTotal: sumar(opAll, x => x.aum), potencialTotal: sumar(opAll, x => x.potencial), filas: opAll.slice(0, R.OPORT_MAX_FILAS), sinOperar: opAll.filter(x => x.ops === 0).length };
+
+  // ---- 4. Alertas
+  const vAum = varPct(aumM, aumAnt);
+  if (vAum !== null && Math.abs(vAum) >= R.VAR_AUM_PCT)
+    vAum < 0 ? add('alta', 'AUM', 'El AUM cayó ' + fx.pct(-vAum) + ' en ' + fx.mes(M), 'Pasó de ' + fx.eur(aumAnt) + ' a ' + fx.eur(aumM) + '.', 'Identificar las cuentas con mayor retiro y contactar a sus productores esta semana.')
+             : add('info', 'AUM', 'El AUM creció ' + fx.pct(vAum) + ' en ' + fx.mes(M), 'Pasó de ' + fx.eur(aumAnt) + ' a ' + fx.eur(aumM) + '.', 'Proponer la inversión del efectivo nuevo antes de que quede ocioso.');
+  const vCom = varPct(comP, comAnt);
+  if (vCom !== null && Math.abs(vCom) >= R.VAR_COM_PCT)
+    vCom < 0 ? add('media', 'Comisiones', 'La comisión bruta bajó ' + fx.pct(-vCom) + ' en ' + fx.mes(p), fx.eur(comAnt) + ' → ' + fx.eur(comP) + '.', 'Revisar en Productores quién bajó su actividad y activar las cuentas de Oportunidades.')
+             : add('info', 'Comisiones', 'La comisión bruta subió ' + fx.pct(vCom) + ' en ' + fx.mes(p), fx.eur(comAnt) + ' → ' + fx.eur(comP) + '.', 'Identificar qué productores impulsaron la suba y replicar la acción comercial.');
+  [['ROA bruta', roaB, roaBMed], ['ROA neta', roaN, roaNMed]].forEach(([nom, v, med]) => {
+    const d = v !== null && med ? varPct(v, med) : null;
+    if (d === null || Math.abs(d) < R.DESVIO_ROA_PCT) return;
+    d < 0 ? add('media', 'ROA', nom + ' de ' + fx.mes(p) + ' ' + fx.pct(-d) + ' por debajo de su media de 12 meses', fx.pct(v, 3) + ' frente a ' + fx.pct(med, 3) + '.', nom === 'ROA neta' ? 'Revisar costos de bancos y pagos a productores del período: el margen por euro gestionado se achicó.' : 'La cartera rinde menos por euro: revisar la mezcla de productos y la frecuencia de operaciones.')
+          : add('info', 'ROA', nom + ' de ' + fx.mes(p) + ' ' + fx.pct(d) + ' por encima de su media de 12 meses', fx.pct(v, 3) + ' frente a ' + fx.pct(med, 3) + '.', 'Ver qué la impulsó y si es repetible o puntual.');
+  });
+  const vGas = gasMed ? varPct(gasM, gasMed) : null;
+  if (vGas !== null && vGas >= R.GASTOS_ALERTA_PCT) {
+    const ev = (cubo.gastos[M] || []).filter(g => g[0] !== 'Fijo').sort((a, b) => b[3] - a[3])[0];
+    add('media', 'Gastos', 'Los gastos de ' + fx.mes(M) + ' superan en ' + fx.pct(vGas) + ' su media de 6 meses', fx.eur(gasM) + ' frente a ' + fx.eur(gasMed) + (ev ? '. Mayor gasto eventual: ' + ev[1] + ' (' + fx.eur(ev[3]) + ').' : '.'), 'Confirmar si es un gasto puntual o recurrente y ajustar el presupuesto.');
+  }
+  if (res.resultado < 0) add('alta', 'Resultado', 'Resultado mensual negativo en ' + fx.mes(M) + ': ' + fx.eur(res.resultado), 'Ingresos ' + fx.eur(res.ingresos) + ' y egresos ' + fx.eur(res.egresos) + '.', 'Revisar gastos eventuales en Resultado y la facturación del mes comisionado.');
+  if (pctTop1 !== null && pctTop1 >= R.CONC_CUENTA_MAX) add('media', 'Concentración', 'Una sola cuenta concentra el ' + fx.pct(pctTop1) + ' del AUM', 'Cuenta ' + top[0].id + ' (' + top[0].productor + ').', 'Asignar seguimiento senior a la cuenta y diversificar la captación.');
+  if (pctProdTop !== null && pctProdTop >= R.CONC_PRODUCTOR_MAX) add('media', 'Concentración', prodTop + ' gestiona el ' + fx.pct(pctProdTop) + ' del AUM', 'Dependencia alta de un solo productor.', 'Definir un productor de respaldo para su cartera y documentar la relación con sus clientes principales.');
+  if (oportunidades.cantidad) add('info', 'Oportunidades', oportunidades.cantidad + ' cuentas de ' + fx.n(R.OPORT_AUM_MIN) + ' €' + ' o más con ' + R.OPORT_MAX_OPS + ' operaciones o menos en 12 meses', 'Suman ' + fx.eur(oportunidades.aumTotal) + ' de AUM; potencial estimado ' + fx.eur(oportunidades.potencialTotal) + ' al año.', 'Armar un plan de contacto con sus productores (tabla Oportunidades).');
+  productores.abajo.forEach(x => add('media', 'Productores', x.productor + ': rendimiento de cartera muy por debajo de la media', fx.pct(x.rendimiento, 2) + ' anual frente a ' + fx.pct(mu, 2) + ' de media.', 'Revisar su cartera y la frecuencia de contacto; acompañar con la mesa.'));
+  const orden = { alta: 0, media: 1, info: 2 };
+  alertas.sort((a, b) => orden[a.nivel] - orden[b.nivel]);
+
+  // ---- 5. Semáforo de KPI
+  const k = [];
+  const kpi = (nombre, valor, tipo, estado, regla, acciones) => k.push({ kpi: nombre, valor: valor, tipo: tipo, estado: estado, regla: regla, accion: acciones[estado] || '' });
+  const crec = varPct(aumM, aumYoY);
+  kpi('Crecimiento AUM interanual', crec, 'pct', semaforo(crec, R.CREC_AUM_VERDE, 0), 'Verde ≥ ' + R.CREC_AUM_VERDE + ' % · ámbar ≥ 0 %',
+    { verde: 'Mantener la captación y cuidar la retención.', ambar: 'Crecimiento bajo: reforzar captación de cuentas nuevas.', rojo: 'La cartera se achica: plan de retención y análisis de bajas.' });
+  kpi('ROA bruta 12 m vs. año anterior', cmpRoa.ratioBruta, 'pct', semaforo(cmpRoa.ratioBruta, 100, R.ROA_RATIO_AMBAR), 'Verde ≥ 100 % · ámbar ≥ ' + R.ROA_RATIO_AMBAR + ' %',
+    { verde: 'La cartera rinde más que hace un año.', ambar: 'Rendimiento estable a la baja: revisar mezcla de productos.', rojo: 'Rinde bastante menos que hace un año: revisar tarifas y actividad.' });
+  kpi('ROA neta 12 m vs. año anterior', cmpRoa.ratioNeto, 'pct', semaforo(cmpRoa.ratioNeto, 100, R.ROA_RATIO_AMBAR), 'Verde ≥ 100 % · ámbar ≥ ' + R.ROA_RATIO_AMBAR + ' %',
+    { verde: 'El margen por euro gestionado mejora.', ambar: 'Margen algo menor: vigilar costos de bancos y payouts.', rojo: 'Margen en caída: renegociar costos y revisar payouts.' });
+  kpi('Margen YTD (resultado ÷ ingresos)', margen, 'pct', semaforo(margen, R.MARGEN_VERDE, R.MARGEN_AMBAR), 'Verde ≥ ' + R.MARGEN_VERDE + ' % · ámbar ≥ ' + R.MARGEN_AMBAR + ' %',
+    { verde: 'Rentabilidad sana en el año.', ambar: 'Margen ajustado: priorizar gastos y foco en cuentas rentables.', rojo: 'El año no cubre costos: plan de ajuste de gastos.' });
+  kpi('Resultado del mes', res.resultado, 'eur', res.resultado > 0 ? 'verde' : 'rojo', 'Verde > 0 €',
+    { verde: 'Mes con ganancia.', rojo: 'Mes con pérdida: ver Alertas y la tabla de gastos.' });
+  kpi('Concentración top ' + R.TOP_CUENTAS + ' cuentas', pctTop, 'pct', concentracion.estado, 'Verde < ' + R.CONC_TOP_AMBAR + ' % · ámbar < ' + R.CONC_TOP_ROJO + ' %',
+    { verde: 'Cartera bien diversificada.', ambar: 'Dependencia moderada de pocas cuentas: seguimiento cercano.', rojo: 'Alta dependencia: diversificar la captación.' });
+  const rNuevas = nuevasMed ? nuevasM / nuevasMed * 100 : null;
+  kpi('Cuentas nuevas vs. media 12 m', rNuevas, 'pct', semaforo(rNuevas, 100, R.NUEVAS_AMBAR), 'Verde ≥ 100 % · ámbar ≥ ' + R.NUEVAS_AMBAR + ' %',
+    { verde: 'Captación al ritmo habitual o mejor.', ambar: 'Captación algo floja este mes.', rojo: 'Captación baja: activar campañas y referidos.' });
+  kpi('Gastos vs. media 6 m', vGas, 'pct', semaforo(vGas, 5, R.GASTOS_ALERTA_PCT, false), 'Verde ≤ +5 % · ámbar ≤ +' + R.GASTOS_ALERTA_PCT + ' %',
+    { verde: 'Gastos bajo control.', ambar: 'Gastos algo por encima de lo habitual.', rojo: 'Gastos muy por encima de lo habitual: revisar eventuales.' });
+
+  return { periodoReporte: M, periodoComisionado: p, desde: w.desde, hasta: w.hasta,
+    semaforo: k, alertas: alertas, concentracion: concentracion, productores: productores, oportunidades: oportunidades, umbrales: R };
+}
+
 const VISTAS = { comisiones: vComisiones, comparacion: vComparacion, productores: vProductores, cuentas: vCuentas, aum: vAum,
-                 roa: vRoa, comparacionRoa: vComparacionRoa, activos: vActivos, resultado: vResultado, detalle: vDetalle };
+                 roa: vRoa, comparacionRoa: vComparacionRoa, activos: vActivos, resultado: vResultado, detalle: vDetalle,
+                 recomendaciones: vRecomendaciones };

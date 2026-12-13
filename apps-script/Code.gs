@@ -17,7 +17,7 @@ function abrirSheet() {
 }
 
 const CFG = {
-  VERSION_CODIGO: '2026-12-13a',   // cambiarla al desplegar código nuevo: invalida las vistas precalculadas (si no, quedan las viejas hasta 6 h)
+  VERSION_CODIGO: '2026-12-13d',   // cambiarla al desplegar código nuevo: invalida las vistas precalculadas (si no, quedan las viejas hasta 6 h)
   VENTANA_COM_MESES: 12,         // ventana por defecto de comisiones/ROA/productores
   CACHE_TTL: 21600,              // segundos (6 h = máximo de Apps Script). Los datos se refrescan solos con instalarDisparador() y con el botón Actualizar
   COSTOS_BANCOS_MODO: 'exacto',  // 'exacto' = solo conceptos "Costo Alfa"/"Costo Beta" (decisión de negocio) | 'todos' = categoría "Costos operativos"
@@ -26,7 +26,29 @@ const CFG = {
   HIST_PESADO_DESDE: '2024-06',  // desde cuándo se guarda el detalle por productor
   EXCLUIR_PRODUCTORES: ['(EN BLANCO)', 'INTERNOS'],
   MESA: 'MESA CENTRAL',
-  BLANCO: '(EN BLANCO)'
+  BLANCO: '(EN BLANCO)',
+  // ---- Solapa "Recomendaciones": umbrales de las reglas (ver CLAUDE.md, sección Recomendaciones). Porcentajes en puntos (5 = 5 %).
+  RECO: {
+    VAR_AUM_PCT: 5,            // alerta si el AUM total cambia ±5 % o más contra el mes anterior
+    VAR_COM_PCT: 15,           // alerta si la comisión bruta cambia ±15 % o más contra el mes anterior
+    DESVIO_ROA_PCT: 15,        // alerta si la ROA del mes se aparta ±15 % o más de su media de 12 meses
+    GASTOS_ALERTA_PCT: 15,     // alerta si los gastos del mes superan en 15 % o más su media de 6 meses
+    TOP_CUENTAS: 10,           // concentración: tamaño del "top N" de cuentas
+    CONC_TOP_AMBAR: 35,        // % del AUM en el top N: ámbar desde 35 %
+    CONC_TOP_ROJO: 50,         // ... rojo desde 50 %
+    CONC_CUENTA_MAX: 10,       // % del AUM en una sola cuenta que dispara alerta
+    CONC_PRODUCTOR_MAX: 25,    // % del AUM en un solo productor que dispara alerta
+    Z_PRODUCTOR: 1,            // productores a más de 1 desvío estándar de la media de rendimiento
+    PROD_AUM_MIN_PCT: 1,       // productores con menos del 1 % del AUM no se comparan (cartera chica)
+    OPORT_AUM_MIN: 500000,     // oportunidad: cuentas con AUM ≥ 500.000 € ...
+    OPORT_MAX_OPS: 2,          // ... y como máximo 2 operaciones en los últimos 12 meses
+    OPORT_MAX_FILAS: 15,
+    CREC_AUM_VERDE: 5,         // semáforo crecimiento interanual de AUM: verde ≥ 5 %, ámbar ≥ 0 %, rojo < 0 %
+    MARGEN_VERDE: 15,          // semáforo margen YTD (resultado / ingresos): verde ≥ 15 %, ámbar ≥ 5 %, rojo < 5 %
+    MARGEN_AMBAR: 5,
+    ROA_RATIO_AMBAR: 90,       // semáforo ROA 12 m vs. año anterior: verde ≥ 100 %, ámbar ≥ 90 %, rojo < 90 %
+    NUEVAS_AMBAR: 70           // semáforo cuentas nuevas del mes vs. media 12 m: verde ≥ 100 %, ámbar ≥ 70 %, rojo < 70 %
+  }
 };
 
 // ===================== HELPERS =====================
@@ -79,7 +101,8 @@ function construirCubo(ss) {
     com: {}, comProd: {}, prodCli: {}, netoProd: {},
     fact: {}, gastos: {},
     aum: {}, aumBanco: {}, aumProd: {}, ctasAum: {}, ctasAumProd: {}, nuevas: {},
-    activos: {}, aumExcl: {}, ctasTot: {}
+    activos: {}, aumExcl: {}, ctasTot: {},
+    ctaAum: {}, ctaOps: {}, ctaProd: {}   // por cuenta (solo Id, sin nombres): para la solapa Recomendaciones
   };
   const cal = cubo.calidad;
 
@@ -96,7 +119,7 @@ function construirCubo(ss) {
   });
   // Cantidad de cuentas = Id_cliente distintos de Clientes, excepto Productor DVP / INTERNOS (decisión de negocio: por Productor, NO por Fecha).
   // Una cuenta de productor real sin Fecha SÍ cuenta (se acumula en 'sinFecha') y se informa en el control de calidad.
-  Object.keys(cli).forEach(id => { const x = cli[id]; if (!x.excl) acum(cubo.ctasTot, x.m || 'sinFecha', 1); });
+  Object.keys(cli).forEach(id => { const x = cli[id]; if (!x.excl) { acum(cubo.ctasTot, x.m || 'sinFecha', 1); cubo.ctaProd[id] = x.prod; } });
   cal.clientesDistintos = Object.keys(cli).length;
   cal.clientes = C.rows.length;
 
@@ -119,7 +142,9 @@ function construirCubo(ss) {
     }
     if (!esMesa) acum(cubo.netoProd, p, H.num(r[ti['Neto Productor']]));
     if (p >= HIST) {
-      const c = cli[H.s(r[ti.Id_cliente])];
+      const idT = H.s(r[ti.Id_cliente]);
+      if (idT) acum(nested(cubo.ctaOps, p), idT, 1);   // operaciones por cuenta y mes (todas las mesas y bancos)
+      const c = cli[idT];
       const key = c ? c.prod : CFG.BLANCO;
       const o = nested(cubo.prodCli, p);
       const a = o[key] || (o[key] = [0, 0, 0, 0, 0]);   // [sinMesa, mesa, comPS, costoBruto, ops]
@@ -157,6 +182,13 @@ function construirCubo(ss) {
     if (c && c.excl) acum(cubo.aumExcl, m, v);   // AUM de cuentas DVP/INTERNOS (informativo)
     if (m >= HIST) acum(nested(cubo.aumProd, m), prod, v);
     acum(nested(sumaId, m), H.s(r[U.idx.Id_cliente]), v);
+  });
+  // AUM por cuenta de los meses que pueden ser período de reporte (y el anterior), solo cuentas con ficha y no excluidas
+  const desdeCta = H.addM(HIST, 12);
+  Object.keys(sumaId).forEach(m => {
+    if (m < desdeCta) return;
+    const o = nested(cubo.ctaAum, m), sm = sumaId[m];
+    Object.keys(sm).forEach(id => { if (sm[id] > 0 && cubo.ctaProd[id] !== undefined) o[id] = H.r2(sm[id]); });
   });
 
   // Cuentas con AUM = Id_cliente distintos de la pestaña Aums con suma de AUM del mes > 0, solo cuentas de Clientes que no son DVP/INTERNOS (banco/productor según Clientes)
@@ -229,7 +261,7 @@ function huella(ss, publicado) {
   const n = ['Trades', 'Aums', 'Activos', 'Gastos', 'Facturacion', 'Clientes'].map(x => {
     const sh = ss.getSheetByName(x); return sh ? sh.getLastRow() : 0;
   });
-  return n.join('-') + '-' + (publicado || 'auto') + '-v' + 1 + CFG.COSTOS_BANCOS_MODO.charAt(0) + CFG.BANCO_MODO.charAt(0) + CFG.ACTIVO_DISTINTO.charAt(0);
+  return n.join('-') + '-' + (publicado || 'auto') + '-' + CFG.VERSION_CODIGO + '-v' + 1 + CFG.COSTOS_BANCOS_MODO.charAt(0) + CFG.BANCO_MODO.charAt(0) + CFG.ACTIVO_DISTINTO.charAt(0);
 }
 function leerCache(cache, fp) {
   const n = +cache.get('cubo:' + fp + ':n'); if (!n) return null;

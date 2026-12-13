@@ -171,10 +171,37 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
   .btn{font-size:13.5px;padding:7px 14px;min-height:38px;border-radius:7px}
   .period .lbl{font-size:12px}.period .sel{font-size:13.5px;min-height:38px}
   .tools{gap:8px}
-  @media (max-width:1440px){.hdr{gap:8px;padding:8px 10px}.nav{gap:3px}.nav button{font-size:12.5px;padding:7px 6px}.btn{padding:7px 8px;font-size:12.5px}.tools{gap:5px}.brand .logo{height:36px}.period .lbl{font-size:11px}}
+  @media (max-width:1440px){.hdr{gap:8px;padding:8px 10px}.nav{gap:3px}.nav button{font-size:12.2px;padding:7px 5px}.btn{padding:7px 8px;font-size:12.5px}.tools{gap:5px}.brand .logo{height:36px}.period .lbl{font-size:11px}}
   @media (max-width:1300px){.period .lbl{display:none}.nav button{padding:7px 5px;font-size:12px}.brand .logo{height:32px}}
 }
 
+/* Solapa Recomendaciones */
+.sema{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+@media screen and (min-width:1701px){.sema{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media screen and (min-width:901px) and (max-width:1700px){.sema{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st{padding:5px 10px}.st .r{display:none}.st .a{-webkit-line-clamp:1}.st .num{font-size:18px}}
+@media screen and (min-width:901px) and (max-width:1600px){.tools .btn .tx{display:none}}
+@media screen and (min-width:901px) and (max-width:1300px){.btn.rep .tx{display:none}}
+.st{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:8px;padding:7px 10px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.st .k{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .vv{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.st .num{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.st .a{font-size:11.5px;color:var(--txt);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st .r{font-size:10.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.st.verde{border-left-color:#1f8a4c}.pill.verde{background:#e3f4ea;color:#17703d}
+.st.ambar{border-left-color:#c98a00}.pill.ambar{background:#fff3d6;color:#8a5a00}
+.st.rojo{border-left-color:#c8363a}.pill.rojo{background:#fde6e6;color:#a52a2e}
+.st.gris .pill,.pill.gris{background:#eef1f5;color:var(--muted)}
+.pill.alta{background:#fde6e6;color:#a52a2e}.pill.media{background:#fff3d6;color:#8a5a00}.pill.info{background:#e6eefb;color:#2456a8}
+.rpage .alist{gap:3px}.rpage .al{padding:3px 7px}.rpage .al .t{font-size:11px}.rpage .al .d,.rpage .al .ac{font-size:10px;margin-top:0}
+.rpage .sema{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rpage .st{padding:4px 10px}.rpage .st .r{display:none}.rpage .st .a{-webkit-line-clamp:1}.rpage .st .num{font-size:17px}
+.alist{display:flex;flex-direction:column;gap:6px}
+.al{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:var(--panel2)}
+.al .t{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;gap:6px;align-items:baseline}
+.al .d{font-size:11.5px;color:var(--muted);margin-top:1px}
+.al .ac{font-size:11.5px;color:var(--txt);margin-top:2px}.al .ac b{color:var(--teal-d)}
+.mini{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}.mini div{flex:1;min-width:110px}.mini .n{font-size:20px;font-weight:700;color:var(--ink)}.mini .l{font-size:11px;color:var(--muted)}
+.plist{font-size:12px;margin:2px 0 6px;padding:0;list-style:none}.plist li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line2)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 </head><body>
@@ -182,7 +209,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}
 <script>window.__ADMIN__=false;window.__K__='';</script>
 <script>
 /* Marca (logo SVG propio, sin archivos externos) */
-const MARCA = { nombre: 'Valtria Capital', version: '2026-12-13c', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzYiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCAyMzYgNTIiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI0MiIgcj0iMi4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSIvPjx0ZXh0IHg9IjU0IiB5PSIzMiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjQiIGZpbGw9IiNmZmZmZmYiPlZhbHRyaWE8L3RleHQ+PHRleHQgeD0iNTUuNSIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSI0LjYiIGZpbGw9IiM3ZmQ2Y2MiPkNBUElUQUw8L3RleHQ+PC9zdmc+', logoClaro: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzYiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCAyMzYgNTIiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI0MiIgcj0iMi4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSIvPjx0ZXh0IHg9IjU0IiB5PSIzMiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjQiIGZpbGw9IiMxMzI4M2YiPlZhbHRyaWE8L3RleHQ+PHRleHQgeD0iNTUuNSIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSI0LjYiIGZpbGw9IiMwMDdhNzAiPkNBUElUQUw8L3RleHQ+PC9zdmc+' };
+const MARCA = { nombre: 'Valtria Capital', version: '2026-12-13d', logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzYiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCAyMzYgNTIiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI0MiIgcj0iMi4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSIvPjx0ZXh0IHg9IjU0IiB5PSIzMiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjQiIGZpbGw9IiNmZmZmZmYiPlZhbHRyaWE8L3RleHQ+PHRleHQgeD0iNTUuNSIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSI0LjYiIGZpbGw9IiM3ZmQ2Y2MiPkNBUElUQUw8L3RleHQ+PC9zdmc+', logoClaro: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzYiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCAyMzYgNTIiPjxsaW5lIHgxPSI5IiB5MT0iMTAiIHgyPSIyMyIgeTI9IjQyIiBzdHJva2U9IiMwMDk2OGEiIHN0cm9rZS13aWR0aD0iOS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzciIHkxPSIxMCIgeDI9IjIzIiB5Mj0iNDIiIHN0cm9rZT0iIzZhNGNlMiIgc3Ryb2tlLXdpZHRoPSI5LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSI0MiIgcj0iMi4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSIvPjx0ZXh0IHg9IjU0IiB5PSIzMiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjQiIGZpbGw9IiMxMzI4M2YiPlZhbHRyaWE8L3RleHQ+PHRleHQgeD0iNTUuNSIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixTZWdvZSBVSSxIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSI0LjYiIGZpbGw9IiMwMDdhNzAiPkNBUElUQUw8L3RleHQ+PC9zdmc+' };
 /* Formato es-ES (euros) y utilidades de DOM seguras (nunca innerHTML con datos). */
 const F = (() => {
   const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -518,7 +545,8 @@ const Reporte = (() => {
 const Pages = {};   // cada bloque de página registra Pages[id] = { id, title, rango?, rangoLabel?, render(ctx) }
 const ORDER = [   // [id, título completo, etiqueta corta para la barra]
   ['comisiones', 'Comisiones Brutas', 'Comisiones'], ['comparacion', 'Comparación Comisiones Brutas', 'Comp. Comisiones'], ['productores', 'Productores', 'Productores'], ['cuentas', 'Cuentas', 'Cuentas'], ['aum', 'AUM', 'AUM'],
-  ['roa', 'ROA', 'ROA'], ['comparacionRoa', 'Comparación ROA', 'Comp. ROA'], ['activos', 'Activos', 'Activos'], ['resultado', 'Resultado Mensual', 'Resultado'], ['detalle', 'Detalle Resultados', 'Detalle']
+  ['roa', 'ROA', 'ROA'], ['comparacionRoa', 'Comparación ROA', 'Comp. ROA'], ['activos', 'Activos', 'Activos'], ['resultado', 'Resultado Mensual', 'Resultado'], ['detalle', 'Detalle Resultados', 'Detalle'],
+  ['recomendaciones', 'Recomendaciones', 'Recomendaciones']
 ];
 const ADMIN_PAGE = ['calidad', 'Auditoría de datos', 'Auditoría'];
 
@@ -554,7 +582,7 @@ const App = (() => {
     el.period = h('div', { class: 'period' });
     const tools = h('div', { class: 'tools' }, [
       h('button', { class: 'btn', title: 'Actualizar datos desde el Sheet', 'aria-label': 'Actualizar', onclick: () => { API.limpiar(); load(true, API.refrescar().then(() => API.inicio(st.M)).then(r => { API.sembrar(r.M, r.vistas); st.estado = r.estado; pie(); })); } }, '↻'),
-      h('button', { class: 'btn', title: 'Imprimir o guardar como PDF la página actual', 'aria-label': 'Imprimir página', onclick: () => window.print() }, '🖨 Imprimir')
+      h('button', { class: 'btn', title: 'Imprimir o guardar como PDF la página actual', 'aria-label': 'Imprimir página', onclick: () => window.print() }, ['🖨', h('span', { class: 'tx' }, ' Imprimir')])
     ]);
     el.tools = tools;
     const hdr = h('header', { class: 'hdr' }, [h('div', { class: 'brand' }, [h('img', { class: 'logo', src: MARCA.logo, alt: MARCA.nombre })]), nav, el.period, tools]);
@@ -569,7 +597,7 @@ const App = (() => {
   const repOpts = () => ({ st: st, order: ORDER, pages: Pages, api: API, titleOf: titleOf, actual: () => cur });
   function buildReporteBtn() {
     if (typeof Reporte === 'undefined' || el.btnRep) return;
-    el.btnRep = h('button', { class: 'btn rep', title: 'Genera un PDF con todas las pestañas del período elegido', onclick: () => Reporte.generar(repOpts()) }, '📄 Reporte PDF');
+    el.btnRep = h('button', { class: 'btn rep', title: 'Genera un PDF con todas las pestañas del período elegido', onclick: () => Reporte.generar(repOpts()) }, ['📄 Reporte', h('span', { class: 'tx' }, ' PDF')]);
     el.tools.appendChild(el.btnRep);
   }
 
@@ -969,6 +997,48 @@ Pages.calidad = { id: 'calidad', title: 'Auditoría de datos', render(ctx) {
       d.cantidad > d.filas.length ? h('div', { class: 'note' }, 'Se muestran ' + d.filas.length + ' de ' + d.cantidad + '.') : null]));
   });
   ctx.el.appendChild(wrap);
+} };
+
+</script>
+<script>
+/* Recomendaciones (período de reporte): semáforo de KPI, alertas, concentración, productores y oportunidades.
+   Todo lo calcula vRecomendaciones (Vistas.gs) con reglas deterministas y umbrales de CFG.RECO (Code.gs). */
+Pages.recomendaciones = { id: 'recomendaciones', title: 'Recomendaciones', render(ctx) {
+  const d = ctx.data, C = Ch.C, el = ctx.el;
+  const ICON = { verde: '✓ Verde', ambar: '! Ámbar', rojo: '✕ Rojo', gris: '– Sin dato' }, NIVEL = { alta: 'Alta', media: 'Media', info: 'Info' };
+  const val = k => k.valor === null || k.valor === undefined ? '–' : k.tipo === 'eur' ? F.cur(k.valor) : F.pct(k.valor, 1);
+  const grid = h('div', { class: 'grid fit', style: '--rows:auto minmax(300px,1fr) minmax(190px,.85fr)' });
+  // 1) semáforo
+  grid.appendChild(h('div', { class: 'span-12' }, h('div', { class: 'sema' }, d.semaforo.map(k => h('div', { class: 'st ' + k.estado, title: 'Regla: ' + k.regla }, [
+    h('div', { class: 'k' }, k.kpi), h('div', { class: 'vv' }, [h('span', { class: 'num' }, val(k)), h('span', { class: 'pill ' + k.estado }, ICON[k.estado])]),
+    h('div', { class: 'a' }, k.accion), h('div', { class: 'r' }, k.regla)])))));
+  // 2) alertas
+  const al = d.alertas.length ? d.alertas.map(a => h('div', { class: 'al' }, [h('div', { class: 't' }, [h('span', { class: 'pill ' + a.nivel }, NIVEL[a.nivel]), h('span', null, a.area + ' · ' + a.titulo)]),
+    h('div', { class: 'd' }, a.detalle), h('div', { class: 'ac' }, [h('b', null, 'Acción: '), a.accion])])) : [h('div', { class: 'note' }, 'Sin alertas relevantes en el período.')];
+  grid.appendChild(h('div', { class: 'card span-5' }, [h('h3', null, 'Alertas y acciones sugeridas (' + d.alertas.length + ')'), h('div', { class: 'scroll' }, h('div', { class: 'alist' }, al))]));
+  // 3) productores: rendimiento de cartera vs. media
+  const pr = d.productores, bp = h('div', { class: 'chart' });
+  grid.appendChild(h('div', { class: 'card span-4' }, [h('h3', null, 'Productores: rendimiento de su cartera'),
+    h('div', { class: 'note' }, 'Comisión 12 m ÷ AUM de ' + F.mes(d.periodoReporte) + '. Media ' + F.pct(pr.media, 2) + ' · marcados a ±' + F.num(pr.z) + ' desvío.'), bp]));
+  // 4) concentración
+  const co = d.concentracion, bc = h('div', { class: 'chart' });
+  grid.appendChild(h('div', { class: 'card span-3' }, [h('h3', null, 'Concentración del AUM'),
+    h('div', { class: 'mini' }, [h('div', null, [h('div', { class: 'n' }, F.pct(co.pctTop, 1)), h('div', { class: 'l' }, 'en las ' + co.topN + ' cuentas mayores')]),
+      h('div', null, [h('div', { class: 'n' }, F.pct(co.pctProductorTop, 1)), h('div', { class: 'l' }, 'en ' + (co.productorTop || '–'))])]), bc]));
+  // 5) oportunidades
+  const op = d.oportunidades;
+  const filas = op.filas.map(x => h('tr', null, [h('td', null, x.id), h('td', null, x.productor), h('td', { class: 'r' }, F.money(x.aum)), h('td', { class: 'r' }, F.num(x.ops)), h('td', { class: 'r' }, F.cur(x.potencial)),
+    h('td', null, x.ops === 0 ? 'Cuenta sin operar: llamada de revisión de cartera' : 'Proponer rebalanceo o nueva inversión')]));
+  grid.appendChild(h('div', { class: 'card span-12' }, [h('h3', null, 'Oportunidades: cuentas de ' + F.money(op.aumMin) + ' o más con ' + op.maxOps + ' operaciones o menos en 12 meses'),
+    h('div', { class: 'note' }, op.cantidad + ' cuentas · ' + F.cur(op.aumTotal) + ' de AUM · potencial estimado ' + F.cur(op.potencialTotal) + ' al año (AUM × ROA bruta 12 m de la cartera, ' + F.pct(op.roaAnual, 2) + ')' + (op.cantidad > op.filas.length ? ' · se muestran las ' + op.filas.length + ' mayores' : '')),
+    h('div', { class: 'scroll' }, h('table', { class: 'tb' }, [h('thead', null, h('tr', null, [h('th', null, 'Cuenta'), h('th', null, 'Productor'), h('th', { class: 'r' }, 'AUM'), h('th', { class: 'r' }, 'Operaciones 12 m'), h('th', { class: 'r' }, 'Potencial anual'), h('th', null, 'Acción sugerida')])),
+      h('tbody', null, filas.length ? filas : [h('tr', null, h('td', { colspan: 6 }, 'Sin cuentas que cumplan la regla.'))])]))]));
+  el.appendChild(grid);
+  const colG = { arriba: C.pos, abajo: C.neg, media: '#9aa5b1' };
+  const rows = pr.todos.map(x => ({ name: x.productor, value: x.rendimiento, grupo: x.grupo }));
+  const chP = Ch.hbar(ctx.chart, bp, rows, '#9aa5b1', r => F.pct(r.value, 2) + (r.grupo === 'arriba' ? ' ▲' : r.grupo === 'abajo' ? ' ▼' : ''), r => 'Rendimiento: <b>' + F.pct(r.value, 3) + '</b>', 1.35);
+  if (chP) chP.setOption({ series: [{ data: rows.map(r => ({ value: r.value, itemStyle: { color: colG[r.grupo] } })), markLine: { silent: true, symbol: 'none', label: { formatter: 'media', color: C.lbl, fontSize: 10 }, lineStyle: { color: C.lbl, type: 'dashed' }, data: [{ xAxis: pr.media }] } }] });
+  Ch.hbar(ctx.chart, bc, co.top.map(x => ({ name: x.id, value: x.aum, pct: x.pct, prod: x.productor })), C.total, r => F.pct(r.pct, 1), r => r.prod + '<br>AUM: <b>' + F.money(r.value) + '</b> (' + F.pct(r.pct, 2) + ')', 1.3);
 } };
 
 </script>

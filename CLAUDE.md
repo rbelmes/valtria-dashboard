@@ -53,14 +53,38 @@ Dataset demo: 2024-06 a 2026-11 (Trades y Facturación hasta 2026-10), ~387 clie
 - Cuentas con AUM = ids distintos de Aums con suma > 0 en el mes, con ficha en Clientes y no excluidos. Cantidad de cuentas = ids de Clientes no excluidos con alta <= M (sin fecha también cuentan).
 - Familias de fondos: solo para activos "Mfunds Open-end".
 
+### 4.1 Recomendaciones (`vRecomendaciones` en Vistas.gs; reglas deterministas, sin IA ni APIs externas)
+Umbrales en `CFG.RECO` (Code.gs); cambiarlos ahí y subir `VERSION_CODIGO`.
+| Clave | Valor | Uso |
+|---|---|---|
+| VAR_AUM_PCT | 5 | Alerta si el AUM varía más de ±5 % vs. el mes anterior |
+| VAR_COM_PCT | 15 | Alerta si la comisión varía más de ±15 % vs. el mes anterior |
+| DESVIO_ROA_PCT | 15 | Alerta si la ROA del mes se desvía más de 15 % de su media 12 m |
+| GASTOS_ALERTA_PCT | 15 | Alerta si gastos superan en 15 % su media 6 m (semáforo: verde ≤ +5 %, ámbar ≤ +15 %) |
+| TOP_CUENTAS | 10 | Cuentas del indicador de concentración |
+| CONC_TOP_AMBAR / CONC_TOP_ROJO | 35 / 50 | % del AUM en el top N (verde < 35, ámbar < 50) |
+| CONC_CUENTA_MAX / CONC_PRODUCTOR_MAX | 10 / 25 | % máximo de AUM en una cuenta / un productor antes de alertar |
+| Z_PRODUCTOR | 1 | Productores a ±1 desvío de la media de rendimiento se marcan arriba/abajo |
+| PROD_AUM_MIN_PCT | 1 | Productores con menos del 1 % del AUM no se evalúan |
+| OPORT_AUM_MIN / OPORT_MAX_OPS / OPORT_MAX_FILAS | 500.000 / 2 / 15 | Oportunidades: AUM ≥ 500.000 € y ≤ 2 operaciones en 12 m; máx. 15 filas |
+| CREC_AUM_VERDE | 5 | Crecimiento AUM interanual: verde ≥ 5 %, ámbar ≥ 0 % |
+| MARGEN_VERDE / MARGEN_AMBAR | 15 / 5 | Margen YTD = resultado ÷ ingresos |
+| ROA_RATIO_AMBAR | 90 | ROA 12 m vs. año anterior (verde ≥ 100 %, ámbar ≥ 90 %) |
+| NUEVAS_AMBAR | 70 | Cuentas nuevas del mes vs. media 12 m (verde ≥ 100 %, ámbar ≥ 70 %) |
+- Semáforo (8 KPI): crecimiento AUM interanual, ROA bruta y neta 12 m vs. año anterior, margen YTD, resultado del mes, concentración top N, cuentas nuevas vs. media 12 m, gastos vs. media 6 m. Estado verde/ámbar/rojo/gris (sin dato) siempre con icono + texto, más una acción sugerida.
+- Rendimiento de productor = comisión 12 m de sus clientes ÷ su AUM actual (excluye MESA CENTRAL, EN BLANCO e INTERNOS). Media y desvío entre productores evaluados.
+- Oportunidades: potencial anual = AUM × ROA bruta acumulada 12 m de toda la cartera (estimación orientativa).
+- El cubo suma `ctaAum` (AUM por cuenta, últimos meses), `ctaOps` (operaciones por cuenta y mes) y `ctaProd` (cuenta → productor). `huella()` incluye `CFG.VERSION_CODIGO`, así un despliegue nuevo invalida el cubo en caché.
+
 ## 5. Pantallas
-1. Comisiones · 2. Comparación de comisiones · 3. Productores · 4. Cuentas · 5. AUM · 6. ROA · 7. Comparación ROA · 8. Activos · 9. Resultado mensual · 10. Detalle YTD. Extra: "Auditoría de datos" (`?admin=1`).
+1. Comisiones · 2. Comparación de comisiones · 3. Productores · 4. Cuentas · 5. AUM · 6. ROA · 7. Comparación ROA · 8. Activos · 9. Resultado mensual · 10. Detalle YTD · 11. Recomendaciones (semáforo, alertas con acción, rendimiento de productores, concentración y oportunidades). Extra: "Auditoría de datos" (`?admin=1`).
 
 ## 6. UX
 - Portada de entrada SIEMPRE visible (pedido de Rama 2026-12-13): video de fondo en bucle + logo + "Reporte gerencial" + subtítulo con animación de entrada + botón Entrar. Sin `CLAVE_ACCESO` (demo) Entrar pasa directo; con clave abre la ventana de código. `?portada=0` la salta (capturas, enlaces directos); en la demo `?codigo=1` simula la clave (`123456`).
 - Video de portada propio y libre de derechos: generado por código (`marca/video/anim.html` + `rec.mjs` → frames → ffmpeg, 960x540, 8 s, 24 fps, ~270 KB). Va embebido en base64 en `Index.html` (const `VIDEO`, más `POSTER` jpg) porque Apps Script sirve un único HTML.
 - Rankings (Productores AUM y Ganancia, Cuentas top 10) en barras HORIZONTALES con `Ch.hbar` (nombres a la izquierda, valor al final; desplazamiento si no entran) para que no se pisen etiquetas. Activos > Distribución por cartera: leyenda a la derecha de la torta (debajo solo en tarjetas < 440 px).
-- Encabezado de una fila; selector de período; botón Actualizar; "Imprimir" = página actual en 16:9; "Reporte PDF" = portada + 10 pestañas.
+- Encabezado de una fila; selector de período; botón Actualizar; "Imprimir" = página actual en 16:9; "Reporte PDF" = portada + 11 pestañas (12 páginas). En pantallas ≤ 1600 px Imprimir queda solo con icono; ≤ 1300 px "Reporte" sin "PDF".
+- Recomendaciones: semáforo en 8 columnas (> 1700 px) o 4 compactas (regla en el tooltip); filas con mínimo de alto, así en pantallas bajas la página desplaza en vez de aplastar gráficos.
 - Identidad propia (2026-12-13b, pedida por Rama para no parecerse al tablero de su empresa): tema CLARO, azul noche `#13283f` + verde azulado `#00968a` + violeta `#6a4ce2`. Prohibido volver al oscuro + dorado. Detalle, paleta validada y roles en `marca/paleta.md`; logos SVG en `marca/`.
 - Formato es-ES con euros (`F.money`, `F.cur`, `F.compact` en Index.html); adaptable a celular.
 - Marca en un solo lugar: `const MARCA` al inicio del JS de Index.html (nombre, versión, logo oscuro, logo claro). Colores de gráficos en `Ch.C` (roles) y `Ch.PAL`/`Ch.pal(i)` (8 tonos en orden fijo, luego grises).
@@ -71,7 +95,7 @@ Dataset demo: 2024-06 a 2026-11 (Trades y Facturación hasta 2026-10), ~387 clie
 - Regenerar datos: `python3 datos/generar_datos.py` y luego el build.
 
 ## 8. Estado (2026-12-13)
-- Fases 1-3 hechas: limpieza y marca, datos ficticios + demo con backend real, auditoría (cálculos verificados a mano en Python contra los datos crudos, 0 NaN en 17 períodos × 10 vistas, 0 errores de consola, reporte PDF de 11 páginas).
+- Fases 1-3 hechas: limpieza y marca, datos ficticios + demo con backend real, auditoría (cálculos verificados a mano en Python contra los datos crudos, 0 NaN en 17 períodos × 10 vistas, 0 errores de consola, reporte PDF de 11 páginas). 2026-12-13d: solapa Recomendaciones (verificada en Python: rendimiento de productores, 13 oportunidades, top 10 = 14,1 %; 17 períodos sin errores; 0 NaN; PDF de 12 páginas).
 - Fase 4 hecha: repo publicado por Rama en `rbelmes/valtria-dashboard`, Pages desde `main` /docs (https://rbelmes.github.io/valtria-dashboard/). Rama revisa página por página; aprobadas: Comisiones, Comp. Comisiones, AUM, ROA, Comp. ROA, Resultado, Detalle.
 - NO probado en Apps Script real (solo con el simulador). Pendiente: montarlo con el xlsx en una cuenta de Google y probar la web app.
 
@@ -79,10 +103,11 @@ Dataset demo: 2024-06 a 2026-11 (Trades y Facturación hasta 2026-10), ~387 clie
 - Probar el despliegue real en Apps Script (pasos en README).
 - Sumar el proyecto al portfolio personal (rbelmes.github.io) con miniatura.
 - Opcional: clasp; versión en inglés del README.
-- Ojo: el backend (.gs) no cambia desde 2026-12-13a; solo Index.html (web 2026-12-13c).
-- Conocido: en modo admin, por debajo de 1440 px la barra de pestañas necesita desplazamiento horizontal. Los selectores de mes (`input type=month`) muestran el idioma del navegador.
+- Backend cambiado en 2026-12-13d (Recomendaciones): al desplegar en Apps Script subir los 4 .gs + Index.html.
+- Conocido: en modo admin, por debajo de 1920 px la barra de pestañas necesita desplazamiento horizontal. Los selectores de mes (`input type=month`) muestran el idioma del navegador.
 
 ## 10. Changelog
+- 2026-12-13 — v2026-12-13d: nueva solapa Recomendaciones (pedido de Rama: "qué se puede hacer según los resultados"): semáforo de 8 KPI, alertas con acción sugerida, rendimiento de productores (±1 desvío), concentración del AUM y tabla de oportunidades; umbrales en `CFG.RECO`; cubo con `ctaAum/ctaOps/ctaProd`; `huella` con versión de código; barra de pestañas compactada para 11 solapas (sin desborde de 1280 a 1920 px sin admin). Resto de solapas sin cambios.
 - 2026-12-13 — v2026-12-13c (revisión de Rama en Pages): portada con video propio y presentación, sin código; rankings horizontales sin etiquetas pisadas (Productores y top 10 de Cuentas, ganancia muestra también operaciones en la etiqueta); leyenda de la torta de Activos sin superposición. Resto de pantallas aprobado por Rama sin cambios.
 - 2026-12-13 — v2026-12-13b: identidad visual nueva completa (Rama no quería parecido con el tablero de su empresa): tema claro, logo e isotipo nuevos (V de dos trazos verde azulado + violeta), favicon, paleta de gráficos validada (contraste y daltonismo), roles de color fijos (Alfa/Beta, año anterior gris), portada y PDF rediseñados, separadores blancos en barras apiladas. Backend sin cambios.
 - 2026-12-13 — v2026-12-13a: copia limpia recibida → marca Valtria Capital (logo SVG, sin video), es-ES/€, Europe/Madrid, voseo → tú, quitados comentarios del sistema original y páginas provisorias "Fase 3A"; SHEET_ID y CLAVE_ACCESO a Propiedades del script; scope de solo lectura; corregido bug de barras de ratio ROA recortadas al 100 %; barra de pestañas sin desborde de 1280 a 1920 px; botón "Reporte PDF"; generador de datos, simulador GAS y demo en docs/.

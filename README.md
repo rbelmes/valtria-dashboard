@@ -26,12 +26,15 @@ refleja los cambios sin reexportar nada.
 | Activos | Cartera por tipo con variación mensual, Cash, T-Bills y familias de fondos |
 | Resultado | Gastos plegables por tipo, ingresos, egresos, resultado y acumulado |
 | Detalle YTD | Ingresos, gastos y resultado netos con 6 KPI |
+| Recomendaciones | Semáforo de 8 KPI, alertas con acción sugerida, rendimiento de productores, concentración del AUM y cuentas con potencial (reglas deterministas con umbrales configurables) |
 | Auditoría (`?admin=1`) | Control de calidad del Sheet: ids repetidos, clientes sin productor/fecha/banco, productores mal escritos (Levenshtein), AUM u operaciones sin ficha |
 
 | | |
 |---|---|
 | ![Productores](capturas/productores.png) | ![Resultado](capturas/resultado.png) |
 | ![Activos](capturas/activos.png) | ![Auditoría](capturas/calidad.png) |
+
+![Recomendaciones](capturas/recomendaciones.png)
 
 ## Identidad visual
 
@@ -86,6 +89,7 @@ python3 -m http.server 8080 -d docs # abrir http://localhost:8080
 - Período de reporte = mes M (gastos, AUM, activos, cuentas). Período comisionado = M-1 (comisiones, ROA, facturación).
 - ROA bruta = comisión / AUM × 100. ROA neta = (facturación − neto productores sin mesa − costos de bancos del mes siguiente) / AUM × 100. Los acumulados suman los meses.
 - Resultado mensual = facturación(M-1) − gastos(M).
+- Recomendaciones: reglas fijas (sin IA) con umbrales en `CFG.RECO` de `Code.gs`; la tabla completa está en CLAUDE.md.
 - El detalle completo está en [CLAUDE.md](CLAUDE.md).
 
 ## Tecnologías
